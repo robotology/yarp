@@ -871,10 +871,14 @@ void BuilderWindow::onAddedApplication(void *app,QPointF pos)
     iapp.setPrefix(strPrefix.c_str());
     Application* application  = manager.getKnowledgeBase()->addIApplicationToApplication(mainApplication, iapp);
     if(!application){
+        QString errors;
+        while (const char* err = ErrorLogger::Instance()->getLastError()) {
+            errors.prepend(QString(err) + "\n");
+        }
         QMessageBox::critical(this, "Error",
                               QString("Cannot add %1:\n%2")
                                   .arg(iapp.getName())
-                                  .arg(ErrorLogger::Instance()->getFormatedErrorString()));
+                                  .arg(errors.trimmed()));
         return;
     }
     addApplication(application,&connectionsId);
