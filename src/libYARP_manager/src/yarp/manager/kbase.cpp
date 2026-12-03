@@ -66,6 +66,10 @@ bool forEachParamText(Application* application, Func func, std::string& error)
                && visit(mod.getPrefix(), [&mod](const char* s) { mod.setPrefix(s); })
                && visit(mod.getEnvironment(), [&mod](const char* s) { mod.setEnvironment(s); })
                && visit(mod.getDisplay(), [&mod](const char* s) { mod.setDisplay(s); });
+        if (ok && !strlen(mod.getName())) {
+            error = "module name cannot be empty";
+            return false;
+        }
         for (int j = 0; ok && j < mod.portmapCount(); j++) {
             Portmap& portmap = mod.getPortmapAt(j);
             ok = visit(portmap.oldPort(), [&portmap](const char* s) { portmap = Portmap(s, portmap.newPort()); })
