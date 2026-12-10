@@ -9,7 +9,7 @@ yarp_prepare_plugin(battery_nwc_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_battery_nwc_yarp)
+if(ENABLE_battery_nwc_yarp)
   yarp_add_plugin(yarp_battery_nwc_yarp)
 
   target_sources(yarp_battery_nwc_yarp

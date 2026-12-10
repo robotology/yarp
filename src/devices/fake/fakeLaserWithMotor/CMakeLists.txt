@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeLaserWithMotor
   GENERATE_PARSER
   DEPENDS "TARGET YARP::YARP_math")
 
-if(NOT SKIP_fakeLaserWithMotor)
+if(ENABLE_fakeLaserWithMotor)
   yarp_add_plugin(yarp_fakeLaserWithMotor)
 
   target_sources(yarp_fakeLaserWithMotor

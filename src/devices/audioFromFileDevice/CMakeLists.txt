@@ -11,7 +11,7 @@ yarp_prepare_plugin(audioFromFileDevice
   DEFAULT ON
 )
 
-if(NOT SKIP_audioFromFileDevice)
+if(ENABLE_audioFromFileDevice)
   yarp_add_plugin(yarp_audioFromFileDevice)
 
   target_sources(yarp_audioFromFileDevice

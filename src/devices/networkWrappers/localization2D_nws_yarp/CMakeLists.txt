@@ -12,7 +12,7 @@ yarp_prepare_plugin(localization2D_nws_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_localization2D_nws_yarp)
+if(ENABLE_localization2D_nws_yarp)
   yarp_add_plugin(yarp_localization2D_nws_yarp)
 
   target_sources(yarp_localization2D_nws_yarp

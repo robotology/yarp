@@ -13,7 +13,7 @@ yarp_prepare_plugin(bazbot
   DEFAULT ON
 )
 
-if(NOT SKIP_bazbot)
+if(ENABLE_bazbot)
   yarp_add_plugin(bazbot)
 
   target_sources(bazbot
@@ -26,4 +26,4 @@ if(NOT SKIP_bazbot)
       YARP::YARP_os
       YARP::YARP_dev
   )
-endif(NOT SKIP_bazbot)
+endif()

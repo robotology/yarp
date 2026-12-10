@@ -12,7 +12,7 @@ yarp_prepare_plugin(
   GENERATE_PARSER
 )
 
-if(NOT SKIP_controlBoard_nws_yarp)
+if(ENABLE_controlBoard_nws_yarp)
   yarp_add_plugin(yarp_controlBoard_nws_yarp)
 
   target_compile_definitions(yarp_controlBoard_nws_yarp

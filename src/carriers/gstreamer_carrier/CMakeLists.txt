@@ -8,7 +8,7 @@ yarp_prepare_plugin(gstreamer
   DEPENDS "YARP_HAS_GObject;YARP_HAS_GLIB2;YARP_HAS_GStreamer;YARP_HAS_GStreamerPluginsBase"
 )
 
-if(NOT SKIP_gstreamer)
+if(ENABLE_gstreamer)
   yarp_add_plugin(yarp_gstreamer)
 
   if(YARP_HAS_ACE)

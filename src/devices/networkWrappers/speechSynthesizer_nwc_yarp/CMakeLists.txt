@@ -9,7 +9,7 @@ yarp_prepare_plugin(speechSynthesizer_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_speechSynthesizer_nwc_yarp)
+if(ENABLE_speechSynthesizer_nwc_yarp)
   yarp_add_plugin(yarp_speechSynthesizer_nwc_yarp)
 
   target_sources(yarp_speechSynthesizer_nwc_yarp

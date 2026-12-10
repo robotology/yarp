@@ -10,7 +10,7 @@ yarp_prepare_plugin(frameTransformClient
   GENERATE_PARSER
 )
 
-if(NOT SKIP_frameTransformClient)
+if(ENABLE_frameTransformClient)
   yarp_add_plugin(yarp_frameTransformClient)
 
   target_sources(yarp_frameTransformClient PRIVATE

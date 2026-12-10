@@ -10,7 +10,7 @@ yarp_prepare_plugin(mobileBaseVelocityControl_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_mobileBaseVelocityControl_nwc_yarp)
+if(ENABLE_mobileBaseVelocityControl_nwc_yarp)
   yarp_add_plugin(yarp_mobileBaseVelocityControl_nwc_yarp)
 
   target_sources(yarp_mobileBaseVelocityControl_nwc_yarp

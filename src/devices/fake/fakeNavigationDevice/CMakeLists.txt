@@ -13,7 +13,7 @@ yarp_prepare_plugin(fakeNavigation
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeNavigation)
+if(ENABLE_fakeNavigation)
   yarp_add_plugin(yarp_fakeNavigation)
 
   target_sources(yarp_fakeNavigation

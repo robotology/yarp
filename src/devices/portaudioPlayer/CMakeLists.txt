@@ -11,7 +11,7 @@ yarp_prepare_plugin(portaudioPlayer
   GENERATE_PARSER
 )
 
-if(NOT SKIP_portaudioPlayer)
+if(ENABLE_portaudioPlayer)
   yarp_add_plugin(yarp_portaudioPlayer)
 
   target_sources(yarp_portaudioPlayer

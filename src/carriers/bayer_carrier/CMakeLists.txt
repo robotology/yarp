@@ -11,7 +11,7 @@ yarp_prepare_plugin(bayer
   DEFAULT OFF
 )
 
-if(NOT SKIP_bayer)
+if(ENABLE_bayer)
   yarp_add_plugin(yarp_bayer)
 
   if(NOT YARP_HAS_Libdc1394)

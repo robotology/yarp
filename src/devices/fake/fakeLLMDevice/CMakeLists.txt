@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeLLMDevice
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeLLMDevice)
+if(ENABLE_fakeLLMDevice)
     yarp_add_plugin(yarp_fakeLLMDevice)
 
     target_sources(yarp_fakeLLMDevice

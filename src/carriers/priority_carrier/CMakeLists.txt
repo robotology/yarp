@@ -12,7 +12,7 @@ yarp_prepare_plugin(priority
   DEFAULT OFF
 )
 
-if(NOT SKIP_priority)
+if(ENABLE_priority)
   yarp_add_plugin(yarp_priority)
 
   target_sources(yarp_priority

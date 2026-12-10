@@ -12,12 +12,12 @@ yarp_prepare_plugin(mjpeg
 )
 
 cmake_dependent_option(YARP_MJPEG_AUTOCOMPRESS "Automatically compress/decompress images on mjpeg stream" ON
-                       "NOT SKIP_mjpeg" ON)
+                       "ENABLE_mjpeg" ON)
 mark_as_advanced(YARP_MJPEG_AUTOCOMPRESS)
 include(YarpRenamedOption)
 yarp_renamed_option(MJPEG_AUTOCOMPRESS YARP_MJPEG_AUTOCOMPRESS) # Since YARP 3.3
 
-if(NOT SKIP_mjpeg)
+if(ENABLE_mjpeg)
   yarp_add_plugin(yarp_mjpeg)
 
   target_sources(yarp_mjpeg

@@ -12,7 +12,7 @@ yarp_prepare_plugin(map2DStorage
   DEFAULT ON
 )
 
-if(NOT SKIP_map2DStorage)
+if(ENABLE_map2DStorage)
   yarp_add_plugin(yarp_map2DStorage)
 
   target_sources(yarp_map2DStorage

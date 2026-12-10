@@ -14,7 +14,7 @@ yarp_prepare_plugin(fakeBattery
     WRAPPER=batteryWrapper
 )
 
-if(NOT SKIP_fakeBattery)
+if(ENABLE_fakeBattery)
   yarp_add_plugin(yarp_fakeBattery)
 
   include(YarpChooseIDL)

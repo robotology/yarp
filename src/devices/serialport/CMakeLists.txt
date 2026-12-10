@@ -10,7 +10,7 @@ yarp_prepare_plugin(serialport
     WRAPPER=serial
   DEPENDS "YARP_HAS_ACE")
 
-if(NOT SKIP_serialport)
+if(ENABLE_serialport)
   yarp_add_plugin(yarp_serialport)
 
   target_sources(yarp_serialport

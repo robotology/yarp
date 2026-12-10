@@ -11,7 +11,7 @@ yarp_prepare_plugin(frameTransformSetMultiplexer
   DEFAULT ON
 )
 
-if(NOT SKIP_frameTransformSetMultiplexer)
+if(ENABLE_frameTransformSetMultiplexer)
   yarp_add_plugin(yarp_frameTransformSetMultiplexer)
 
   target_sources(yarp_frameTransformSetMultiplexer
