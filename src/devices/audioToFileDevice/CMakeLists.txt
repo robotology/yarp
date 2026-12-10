@@ -11,7 +11,7 @@ yarp_prepare_plugin(audioToFileDevice
   DEFAULT ON
 )
 
-if(NOT SKIP_audioToFileDevice)
+if(ENABLE_audioToFileDevice)
   yarp_add_plugin(yarp_audioToFileDevice)
 
   target_sources(yarp_audioToFileDevice

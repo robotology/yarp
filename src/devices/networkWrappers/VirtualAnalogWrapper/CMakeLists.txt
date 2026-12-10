@@ -10,7 +10,7 @@ yarp_prepare_plugin(virtualAnalogServer
   DEFAULT ON
 )
 
-if(NOT SKIP_virtualAnalogServer)
+if(ENABLE_virtualAnalogServer)
   yarp_add_plugin(yarp_virtualAnalogServer)
 
   target_sources(yarp_virtualAnalogServer

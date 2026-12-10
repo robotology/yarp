@@ -11,7 +11,7 @@ yarp_prepare_plugin(openCVWriter
   DEPENDS "YARP_HAS_OpenCV"
 )
 
-if(NOT SKIP_openCVWriter)
+if(ENABLE_openCVWriter)
   yarp_add_plugin(yarp_openCVWriter)
 
   target_sources(yarp_openCVWriter

@@ -11,7 +11,7 @@ yarp_prepare_plugin(unix_stream
   DEFAULT ON
 )
 
-if(ENABLE_unix_stream OR ENABLE_unix_stream_ack)
+if(ENABLE_unix_stream)
   yarp_add_plugin(yarp_unix)
 
   target_sources(yarp_unix

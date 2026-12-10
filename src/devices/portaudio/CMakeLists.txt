@@ -12,7 +12,7 @@ yarp_prepare_plugin(portaudio
   DEPENDS "NOT YARP_NO_DEPRECATED;YARP_HAS_PortAudio" # DEPRECATED Since YARP 3.2
 )
 
-if(NOT SKIP_portaudio)
+if(ENABLE_portaudio)
   yarp_add_plugin(yarp_portaudio)
 
   target_sources(yarp_portaudio

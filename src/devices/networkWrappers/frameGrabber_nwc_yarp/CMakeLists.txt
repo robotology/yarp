@@ -11,7 +11,7 @@ yarp_prepare_plugin(frameGrabber_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_frameGrabber_nwc_yarp)
+if(ENABLE_frameGrabber_nwc_yarp)
   yarp_add_plugin(yarp_frameGrabber_nwc_yarp)
 
   target_sources(yarp_frameGrabber_nwc_yarp

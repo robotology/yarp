@@ -9,7 +9,7 @@ yarp_prepare_plugin(upowerBattery
     WRAPPER=batteryWrapper
   DEPENDS "UNIX; NOT APPLE; YARP_HAS_Qt5; Qt5DBus_FOUND")
 
-if(NOT SKIP_upowerBattery)
+if(ENABLE_upowerBattery)
   yarp_add_plugin(yarp_upowerBattery)
 
   target_sources(yarp_upowerBattery

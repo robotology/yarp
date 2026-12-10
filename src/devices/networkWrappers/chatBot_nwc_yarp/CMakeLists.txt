@@ -9,7 +9,7 @@ yarp_prepare_plugin(chatBot_nwc_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_chatBot_nwc_yarp)
+if(ENABLE_chatBot_nwc_yarp)
   yarp_add_plugin(yarp_chatBot_nwc_yarp)
 
   target_sources(yarp_chatBot_nwc_yarp

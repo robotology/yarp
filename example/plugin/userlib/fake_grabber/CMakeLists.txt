@@ -9,7 +9,7 @@ find_package(YARP COMPONENTS os dev REQUIRED)
 # "FakeFrameGrabber" defined in FakeFrameGrabber.h.  This code sets
 # up a CMake option for selecting the device, and prepares
 # some initialization boilerplate code if needed.
-# If the device is not selected, "SKIP_foo" will be defined.
+# If the device is selected, "ENABLE_fake_grabber" will be true.
 yarp_prepare_plugin(fake_grabber
   CATEGORY device
   TYPE FakeFrameGrabber
@@ -17,7 +17,7 @@ yarp_prepare_plugin(fake_grabber
   EXTRA_CONFIG WRAPPER=frameGrabber_nws_yarp
 )
 
-if(NOT SKIP_fake_grabber)
+if(ENABLE_fake_grabber)
   yarp_add_plugin(fake_grabber)
 
   target_sources(fake_grabber

@@ -13,7 +13,7 @@ yarp_prepare_plugin(bazdevice
   DEFAULT ON
 )
 
-if(NOT SKIP_bazdevice)
+if(ENABLE_bazdevice)
   yarp_add_plugin(bazdevice)
 
   target_sources(bazdevice
@@ -26,4 +26,4 @@ if(NOT SKIP_bazdevice)
       YARP::YARP_os
       YARP::YARP_dev
   )
-endif(NOT SKIP_bazdevice)
+endif()

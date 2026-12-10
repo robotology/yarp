@@ -15,7 +15,7 @@ yarp_prepare_plugin(fakeIMU
   DEPENDS "TARGET YARP::YARP_math"
 )
 
-if(NOT SKIP_fakeIMU)
+if(ENABLE_fakeIMU)
   yarp_add_plugin(yarp_fakeIMU)
 
   target_sources(yarp_fakeIMU

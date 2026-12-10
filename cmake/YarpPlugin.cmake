@@ -571,7 +571,7 @@ YARP_DEFINE_SHARED_SUBCLASS(\@YARPPLUG_NAME\@, \@YARPPLUG_TYPE\@, \@YARPPLUG_PAR
     add_feature_info(${_plugin_fullname} ${_YPP_OPTION} "${_feature_doc}.")
   endif()
 
-  if (NOT SKIP_${_plugin_name})
+  if(ENABLE_${_plugin_name})
     if(_YPP_GENERATE_PARSER)
         message ("Invoking generateDeviceParamsParser (${_YPP_TYPE} ${_plugin_name})")
         generateDeviceParamsParser(${_YPP_TYPE} ${_plugin_name})

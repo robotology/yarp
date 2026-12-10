@@ -12,7 +12,7 @@ yarp_prepare_plugin(openCVGrabber
   DEPENDS "YARP_HAS_OpenCV"
 )
 
-if(NOT SKIP_openCVGrabber)
+if(ENABLE_openCVGrabber)
   yarp_add_plugin(yarp_openCVGrabber)
 
   target_sources(yarp_openCVGrabber

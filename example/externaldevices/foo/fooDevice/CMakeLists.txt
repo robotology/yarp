@@ -13,7 +13,7 @@ yarp_prepare_plugin(foodevice
   DEFAULT ON
 )
 
-if(NOT SKIP_foodevice)
+if(ENABLE_foodevice)
   yarp_add_plugin(foodevice)
 
   target_sources(foodevice
@@ -26,4 +26,4 @@ if(NOT SKIP_foodevice)
       YARP::YARP_os
       YARP::YARP_dev
   )
-endif(NOT SKIP_foodevice)
+endif()

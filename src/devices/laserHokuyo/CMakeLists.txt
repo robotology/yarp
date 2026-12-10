@@ -7,7 +7,7 @@ yarp_prepare_plugin(laserHokuyo
   INCLUDE laserHokuyo.h
 )
 
-if(NOT SKIP_laserHokuyo)
+if(ENABLE_laserHokuyo)
   yarp_add_plugin(yarp_laserHokuyo)
 
   target_sources(yarp_laserHokuyo

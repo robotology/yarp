@@ -3,13 +3,6 @@
 
 include(CMakeRC)
 
-cmrc_add_resource_library(frameTransformServerRC
-                          TYPE OBJECT
-                          WHENCE robotinterface_xml
-                          PREFIX config_xml
-                          robotinterface_xml/fts_yarp_only.xml)
-set_property(TARGET frameTransformServerRC PROPERTY FOLDER "Plugins/Device/Resources")
-
 yarp_prepare_plugin(frameTransformServer
   CATEGORY device
   TYPE FrameTransformServer
@@ -19,7 +12,14 @@ yarp_prepare_plugin(frameTransformServer
   GENERATE_PARSER
 )
 
-if(NOT SKIP_frameTransformServer)
+if(ENABLE_frameTransformServer)
+  cmrc_add_resource_library(frameTransformServerRC
+                            TYPE OBJECT
+                            WHENCE robotinterface_xml
+                            PREFIX config_xml
+                            robotinterface_xml/fts_yarp_only.xml)
+  set_property(TARGET frameTransformServerRC PROPERTY FOLDER "Plugins/Device/Resources")
+
   yarp_add_plugin(yarp_frameTransformServer)
 
   target_sources(yarp_frameTransformServer

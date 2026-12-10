@@ -9,7 +9,7 @@ yarp_prepare_plugin(speechTranscription_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_speechTranscription_nwc_yarp)
+if(ENABLE_speechTranscription_nwc_yarp)
   yarp_add_plugin(yarp_speechTranscription_nwc_yarp)
 
   target_sources(yarp_speechTranscription_nwc_yarp

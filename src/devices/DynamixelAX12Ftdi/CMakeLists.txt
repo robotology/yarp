@@ -10,7 +10,7 @@ yarp_prepare_plugin(dynamixelAX12Ftdi
   DEPENDS "YARP_HAS_FTDI"
 )
 
-if(NOT SKIP_dynamixelAX12Ftdi)
+if(ENABLE_dynamixelAX12Ftdi)
   yarp_add_plugin(yarp_dynamixelAX12Ftdi)
 
   target_sources(yarp_dynamixelAX12Ftdi

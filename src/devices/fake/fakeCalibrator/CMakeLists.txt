@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeCalibrator
   GENERATE_PARSER
   DEPENDS "TARGET YARP::YARP_math")
 
-if(NOT SKIP_fakeCalibrator)
+if(ENABLE_fakeCalibrator)
   yarp_add_plugin(yarp_fakeCalibrator)
 
   target_sources(yarp_fakeCalibrator

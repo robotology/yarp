@@ -10,7 +10,7 @@ yarp_prepare_plugin(frameTransformStorage
   DEFAULT ON
 )
 
-if(NOT SKIP_frameTransformStorage)
+if(ENABLE_frameTransformStorage)
   yarp_add_plugin(yarp_frameTransformStorage)
 
   target_sources(yarp_frameTransformStorage

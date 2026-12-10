@@ -11,7 +11,7 @@ yarp_prepare_plugin(frameGrabberCropper
   GENERATE_PARSER
 )
 
-if(NOT SKIP_frameGrabberCropper)
+if(ENABLE_frameGrabberCropper)
   yarp_add_plugin(yarp_frameGrabberCropper)
 
   target_sources(yarp_frameGrabberCropper

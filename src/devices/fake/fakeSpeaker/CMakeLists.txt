@@ -14,7 +14,7 @@ yarp_prepare_plugin(fakeSpeaker
     WRAPPER=AudioPlayerWrapper
 )
 
-if(NOT SKIP_fakeSpeaker)
+if(ENABLE_fakeSpeaker)
   yarp_add_plugin(yarp_fakeSpeaker)
 
   target_sources(yarp_fakeSpeaker

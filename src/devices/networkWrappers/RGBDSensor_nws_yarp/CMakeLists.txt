@@ -13,7 +13,7 @@ yarp_prepare_plugin(RGBDSensor_nws_yarp
     DEPRECATED_ALIAS=rgbdSensor_nws_yarp
 )
 
-if(NOT SKIP_RGBDSensor_nws_yarp)
+if(ENABLE_RGBDSensor_nws_yarp)
   yarp_add_plugin(yarp_RGBDSensor_nws_yarp)
 
   target_sources(yarp_RGBDSensor_nws_yarp

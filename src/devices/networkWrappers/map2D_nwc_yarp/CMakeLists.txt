@@ -10,7 +10,7 @@ yarp_prepare_plugin(map2D_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_map2D_nwc_yarp)
+if(ENABLE_map2D_nwc_yarp)
   yarp_add_plugin(yarp_map2D_nwc_yarp)
 
   target_sources(yarp_map2D_nwc_yarp

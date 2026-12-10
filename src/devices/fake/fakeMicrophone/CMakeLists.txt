@@ -14,7 +14,7 @@ yarp_prepare_plugin(fakeMicrophone
     WRAPPER=AudioRecorderWrapper
 )
 
-if(NOT SKIP_fakeMicrophone)
+if(ENABLE_fakeMicrophone)
   yarp_add_plugin(yarp_fakeMicrophone)
 
   target_sources(yarp_fakeMicrophone

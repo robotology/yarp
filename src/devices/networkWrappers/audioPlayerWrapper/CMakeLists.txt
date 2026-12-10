@@ -11,7 +11,7 @@ yarp_prepare_plugin(AudioPlayerWrapper
   GENERATE_PARSER
 )
 
-if(NOT SKIP_AudioPlayerWrapper)
+if(ENABLE_AudioPlayerWrapper)
   yarp_add_plugin(yarp_AudioPlayerWrapper)
 
   target_sources(yarp_AudioPlayerWrapper

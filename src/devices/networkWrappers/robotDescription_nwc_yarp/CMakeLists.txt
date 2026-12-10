@@ -9,7 +9,7 @@ yarp_prepare_plugin(robotDescription_nwc_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_robotDescription_nwc_yarp)
+if(ENABLE_robotDescription_nwc_yarp)
   yarp_add_plugin(yarp_robotDescription_nwc_yarp)
 
   target_sources(yarp_robotDescription_nwc_yarp

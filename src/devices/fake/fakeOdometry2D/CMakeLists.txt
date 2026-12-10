@@ -13,7 +13,7 @@ yarp_prepare_plugin(fakeOdometry2D
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeOdometry2D)
+if(ENABLE_fakeOdometry2D)
   yarp_add_plugin(yarp_fakeOdometry2D)
 
   target_sources(yarp_fakeOdometry2D
