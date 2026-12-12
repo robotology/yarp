@@ -225,6 +225,7 @@ void Ready::startModule()
         yarp::os::SystemClock::delaySystem(executable->getPostExecWait());
     }
     executable->restoreOriginalPostExecWait();
+    executable->setCurrentLaunch({});
     if(!executable->getBroker()->start())
     {
         OSTRINGSTREAM msg;
@@ -239,6 +240,7 @@ void Ready::startModule()
     }
     else
     {
+        executable->setCurrentLaunch(executable->getBroker()->processExit());
         castEvent(EventFactory::startModuleEventOk);
         executable->getEvent()->onExecutableStart(executable);
     }
@@ -290,6 +292,10 @@ void Connecting::connectAllPorts()
         bAborted = false;
         while(!checkNormalPorts())
         {
+            auto launch = executable->getBroker()->processExit();
+            if (launch && launch->hasExited()) {
+                return;
+            }
             yarp::os::SystemClock::delaySystem(1.0);
             if (bAborted) {
                 return;
@@ -624,6 +630,11 @@ ExecMachine::~ExecMachine()
     delete connecting;
     delete dying;
     delete dead;
+}
+
+void ExecMachine::processExited()
+{
+    transitionIfCurrent(connecting, running, dead);
 }
 
 void ExecMachine::refresh()

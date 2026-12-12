@@ -24,6 +24,8 @@
 
 namespace yarp::manager {
 
+class RunListener;
+
 
 /**
  * Class Broker
@@ -69,6 +71,7 @@ public: // for rate thread
 protected:
 
 private:
+    std::shared_ptr<RunListener> listener;
     std::string strCmd;
     std::string strParam;
     std::string strHost;

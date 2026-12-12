@@ -138,6 +138,13 @@ void Executable::killImplement()
 }
 
 
+void Executable::processExited()
+{
+    if (!bWatchDog) {
+        execMachine->processExited();
+    }
+}
+
 RSTATE Executable::state()
 {
 

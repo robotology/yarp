@@ -101,6 +101,7 @@ ApplicationViewWidget::ApplicationViewWidget(yarp::manager::Application *app,
         connect(this,SIGNAL(selfResAvailable(int)),this,SLOT(onSelfResAvailable(int)),Qt::QueuedConnection);
         connect(this,SIGNAL(selfResUnavailable(int)),this,SLOT(onSelfResUnavailable(int)),Qt::QueuedConnection);
         connect(this,SIGNAL(selfStart(int)),this,SLOT(onSelfStart(int)),Qt::QueuedConnection);
+        connect(this, &ApplicationViewWidget::processExit, this, &ApplicationViewWidget::onProcessExit, Qt::QueuedConnection);
         connect(this,SIGNAL(selfStop(int)),this,SLOT(onSelfStop(int)),Qt::QueuedConnection);
 
         createModulesViewContextMenu();
@@ -234,6 +235,7 @@ void ApplicationViewWidget::setAppName(QString appName)
 
 ApplicationViewWidget::~ApplicationViewWidget()
 {
+    clearExitObservers();
     delete ui;
 }
 
@@ -2269,8 +2271,45 @@ void ApplicationViewWidget::onSelfResUnavailable(int which)
     reportErrors();
 }
 
+void ApplicationViewWidget::clearExitObservers()
+{
+    for (auto& entry : observedLaunches) {
+        entry.second->observe({});
+    }
+    observedLaunches.clear();
+}
+
+void ApplicationViewWidget::onProcessExit(int which)
+{
+    auto* exe = safeManager.getExecutableById(which);
+    auto it = observedLaunches.find(which);
+    if (it != observedLaunches.end() && exe &&
+        exe->currentLaunch() == it->second && it->second->hasExited()) {
+        exe->processExited();
+        onSelfStop(which);
+    }
+}
+
 void ApplicationViewWidget::onSelfStart(int which)
 {
+    auto* exe = safeManager.getExecutableById(which);
+    if (exe) {
+        auto launch = exe->currentLaunch();
+        if (launch) {
+            auto& observed = observedLaunches[which];
+            if (observed != launch) {
+                if (observed) {
+                    observed->observe({});
+                }
+                observed = launch;
+                launch->observe([this, which] { emit processExit(which); });
+            }
+            if (launch->hasExited()) {
+                // The observer has already queued the stopped update.
+                return;
+            }
+        }
+    }
     QTreeWidgetItem *it = getModRowByID(which);
     if (it) {
         it->setText(2,"running");
@@ -2526,4 +2565,5 @@ QTreeWidgetItem* ApplicationViewWidget::getModRowByID(int id, QTreeWidgetItem *p
 
 void ApplicationViewWidget::closeManager() {
     safeManager.close();
+    clearExitObservers();
 }

@@ -6,6 +6,8 @@
 #ifndef YARP_MANAGER_BROKER
 #define YARP_MANAGER_BROKER
 
+#include <memory>
+#include <yarp/manager/processexit.h>
 #include <string>
 #include <vector>
 
@@ -52,6 +54,8 @@ public:
     virtual bool attachStdout() = 0;
     virtual void detachStdout() = 0;
 
+    std::shared_ptr<ProcessExit> processExit() const { return std::atomic_load(&launch); }
+
     unsigned int generateID();
 
     void enableWatchDog() { bWithWatchDog = true; }
@@ -61,12 +65,20 @@ public:
 
     std::string getDisplay() const {return strDisplay; }
 protected:
+    std::shared_ptr<ProcessExit> newLaunch()
+    {
+        auto result = std::make_shared<ProcessExit>();
+        std::atomic_store(&launch, result);
+        return result;
+    }
+
     unsigned int UNIQUEID;
     BrokerEventSink* eventSink;
     bool bWithWatchDog;
     std::string strDisplay;
 
 private:
+    std::shared_ptr<ProcessExit> launch;
 
 };
 

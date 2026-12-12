@@ -4,6 +4,7 @@
  */
 
 #include <yarp/manager/yarpbroker.h>
+#include <yarp/manager/impl/runlistener.h>
 
 #include <csignal>
 #include <cstring>
@@ -192,7 +193,15 @@ bool YarpBroker::start()
     }
 
     strError.clear();
-    int ret = requestServer(runProperty());
+    auto launch = newLaunch();
+    listener = RunListener::forHost(strHost);
+    auto& request = runProperty();
+    std::string launchId;
+    if (listener) {
+        launchId = listener->track(strTag, launch);
+        request.put("launch_id", launchId);
+    }
+    int ret = requestServer(request);
     if(ret != YARPRUN_OK)
     {
         strError = "cannot ask ";
@@ -206,9 +215,15 @@ bool YarpBroker::start()
         return false;
     }
 
+    if (listener) {
+        listener->confirm(launchId);
+    }
     double base = SystemClock::nowSystem();
     while(!timeout(base, RUN_TIMEOUT))
     {
+        if (launch->hasExited()) {
+            break;
+        }
         if(running() == 1)
         {
             if(strStdioUUID.size())
@@ -953,6 +968,9 @@ int YarpBroker::requestServer(Property& config)
         msg.addList()=config.findGroup("stdio");
         msg.addList()=config.findGroup("cmd");
         msg.addList()=config.findGroup("as");
+        if (config.check("launch_id")) {
+            msg.addList() = config.findGroup("launch_id");
+        }
         msg.addList()=config.findGroup("on");
 
         if (config.check("workdir")) {
@@ -994,6 +1012,9 @@ int YarpBroker::requestServer(Property& config)
 
         msg.addList()=config.findGroup("cmd");
         msg.addList()=config.findGroup("as");
+        if (config.check("launch_id")) {
+            msg.addList() = config.findGroup("launch_id");
+        }
 
         if (config.check("workdir")) {
             msg.addList() = config.findGroup("workdir");

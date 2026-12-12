@@ -13,6 +13,7 @@ target_sources(harness_manager
   PRIVATE
     AppParamsTest.cpp
     ParamResolverTest.cpp
+    ProcessExitTest.cpp
     TextParserTest.cpp
 )
 
