@@ -16,7 +16,7 @@
 #include <csignal>
 #include <set>
 #if !defined(_WIN32)
-#include <fcntl.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #endif
 
@@ -255,9 +255,7 @@ TEST_CASE("run::eventPipe", "[yarp::run]")
 {
     using namespace yarp::run::impl;
     int descriptors[2];
-    REQUIRE(pipe(descriptors) == 0);
-    REQUIRE(fcntl(descriptors[0], F_SETFL, O_NONBLOCK) != -1);
-    REQUIRE(fcntl(descriptors[1], F_SETFL, O_NONBLOCK) != -1);
+    REQUIRE(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
 
     SECTION("partial transfers preserve complete events")
     {
@@ -279,6 +277,20 @@ TEST_CASE("run::eventPipe", "[yarp::run]")
             CHECK(event.find("sequence").asInt64() == i);
             CHECK(event.find("payload").asString() == payload);
         }
+    }
+
+    SECTION("shutdown wakes an idle reader with an open peer")
+    {
+        bool disconnected = false;
+        {
+            RunEventPipe reader(descriptors[0]);
+            reader.startReader([](Bottle) {}, [&] { disconnected = true; });
+            SystemClock::delaySystem(0.1);
+        }
+        // Destruction must return before we close the peer. Local shutdown
+        // should not run the callback reserved for unexpected peer loss.
+        CHECK_FALSE(disconnected);
+        close(descriptors[1]);
     }
 
     SECTION("shutdown cancels a blocked pipe writer")

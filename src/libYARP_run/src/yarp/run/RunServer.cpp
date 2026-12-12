@@ -34,6 +34,10 @@
 #include <cstring>
 #include <random>
 
+#if !defined(_WIN32)
+#include <sys/socket.h>
+#endif
+
 ////// adapted from libYARP_OS: ResourceFinder.cpp
 namespace fs = yarp::conf::filesystem;
 constexpr auto sep = yarp::conf::environment::path_separator;
@@ -530,7 +534,7 @@ int yarp::run::Run::server()
     }
 
     int pipe_events[2];
-    if (yarp::run::impl::pipe(pipe_events) != 0) {
+    if (::socketpair(AF_UNIX, SOCK_STREAM, 0, pipe_events) != 0) {
         CLOSE(pipe_server2manager[0]);
         CLOSE(pipe_server2manager[1]);
         CLOSE(pipe_manager2server[0]);
@@ -542,9 +546,6 @@ int yarp::run::Run::server()
                    pipe_manager2server[0], pipe_manager2server[1],
                    pipe_events[0], pipe_events[1]}) {
         descriptorsReady = (fcntl(fd, F_SETFD, FD_CLOEXEC) != -1) && descriptorsReady;
-    }
-    for (int fd : pipe_events) {
-        descriptorsReady = (fcntl(fd, F_SETFL, O_NONBLOCK) != -1) && descriptorsReady;
     }
     if (!descriptorsReady) {
         for (int fd : {pipe_server2manager[0], pipe_server2manager[1],

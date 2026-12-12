@@ -406,7 +406,6 @@ yarp::os::Bottle yarp::run::Run::sendMsg(yarp::os::Bottle& msg, std::string targ
         }
 
         std::string tempportname = port.getName();
-        bool bb = yarp::os::Network::isConnected(tempportname, target);
 
         if (!yarp::os::Network::connect(tempportname, target, "fast_tcp", false))
         {

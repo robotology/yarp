@@ -61,7 +61,7 @@ private:
 // but never by a child after exec or during network delivery/finalization.
 std::mutex& processCreationMutex();
 
-// Owns one end of the dedicated event pipe. All I/O is performed by its worker.
+// Owns one blocking Unix-domain stream socket of the event channel. All I/O is performed by its worker.
 // Destruction cancels pending I/O and closes the descriptor.
 class RunEventPipe
 {

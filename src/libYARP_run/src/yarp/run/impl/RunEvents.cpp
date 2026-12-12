@@ -13,7 +13,7 @@
 
 #if !defined(_WIN32)
 #include <cerrno>
-#include <poll.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #endif
 
@@ -136,6 +136,9 @@ RunEventPipe::RunEventPipe(int fd) : fd(fd)
 RunEventPipe::~RunEventPipe()
 {
     stopping = true;
+    // Wake a worker blocked in read or write, even if its peer stays open.
+    // Keep fd valid until the worker has finished using it.
+    ::shutdown(fd, SHUT_RDWR);
     queue.stop();
     if (worker.joinable()) {
         worker.join();
@@ -153,17 +156,6 @@ bool RunEventPipe::transfer(void* data, std::size_t size, bool writing)
             size -= count;
         } else if (count < 0 && errno == EINTR) {
             continue;
-        } else if (count < 0 && (errno == EAGAIN
-#if EAGAIN != EWOULDBLOCK
-                                  || errno == EWOULDBLOCK
-#endif
-                                  )) {
-            pollfd descriptor{fd, static_cast<short>(writing ? POLLOUT : POLLIN), 0};
-            // Local cancellation check only; this does not query any process or
-            // generate network traffic.
-            if (::poll(&descriptor, 1, 100) < 0 && errno != EINTR) {
-                return false;
-            }
         } else {
             return false;
         }
