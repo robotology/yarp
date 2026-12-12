@@ -6,6 +6,7 @@
 
 #include <yarp/run/Run.h>
 #include <yarp/run/impl/RunCheckpoints.h>
+#include <yarp/run/impl/RunEvents.h>
 #include <yarp/run/impl/RunProcManager.h>
 #include <yarp/run/impl/RunReadWrite.h>
 #include <yarp/run/impl/PlatformStdlib.h>
@@ -94,6 +95,41 @@ static bool fileExists(const char *fname)
     }
 }
 
+namespace {
+using namespace yarp::run::impl;
+
+void stampEvent(yarp::os::Bottle& event, const std::string& server,
+                const std::string& session, std::int64_t sequence)
+{
+    addEventField(event, "version", 1);
+    addEventField(event, "server", yarp::os::Value(server));
+    addEventField(event, "session", yarp::os::Value(session));
+    addEventField(event, "sequence", sequence);
+}
+
+bool eventRequest(yarp::os::Bottle& msg, yarp::os::RpcServer& port,
+                  const std::string& server, const std::string& session,
+                  std::int64_t& launches)
+{
+    if (msg.check("events")) {
+        yarp::os::Bottle reply;
+        addEventField(reply, "version", 1);
+        addEventField(reply, "port", yarp::os::Value(server + "/events:o"));
+        addEventField(reply, "session", yarp::os::Value(session));
+        port.reply(reply);
+        return true;
+    }
+    if (msg.check("cmd") && msg.find("launch_id").asString().empty()) {
+        // Forward the same identity through remote stdio servers as well.
+        auto& field = msg.check("launch_id") ? msg.findGroup("launch_id") : msg.addList();
+        field.clear();
+        field.addString("launch_id");
+        field.addString(session + ":" + std::to_string(++launches));
+    }
+    return false;
+}
+} // namespace
+
 ///////////////////////////
 // WINDOWS SERVER
 #if defined(_WIN32)
@@ -108,6 +144,19 @@ int yarp::run::Run::server()
         yError() << "Yarprun failed to open port: " << mPortName.c_str();
         return YARPRUN_ERROR;
     }
+
+    const std::string session = newRunSession();
+    std::int64_t launches = 0;
+    std::int64_t sequence = 0;
+    RunEventPublisher events;
+    if (!events.open(mPortName)) {
+        yError() << "Yarprun failed to open event port";
+        return YARPRUN_ERROR;
+    }
+    mProcessVector.setExitSink([&](yarp::os::Bottle event) {
+        stampEvent(event, mPortName, session, ++sequence);
+        events.push(std::move(event));
+    });
 
     yarp::os::Bottle cmd, reply;
     cmd.addString("set");
@@ -135,6 +184,7 @@ int yarp::run::Run::server()
         RUNLOG(">>>port.read(msg, true)")
 
         if (!pServerPort) break;
+        if (eventRequest(msg, port, mPortName, session, launches)) { continue; }
 
         //printf("<<< %s >>>\n", msg.toString().c_str());
         //fflush(stdout);
@@ -349,6 +399,9 @@ int yarp::run::Run::server()
     Run::mStdioVector.Killall(SIGTERM);
 
     Run::mProcessVector.Killall(SIGTERM);
+    Run::mProcessVector.stopWatching();
+    Run::mStdioVector.stopWatching();
+    Run::mProcessVector.setExitSink({});
 
     yInfo() << "Yarprun server closed";
     return 0;
@@ -476,6 +529,30 @@ int yarp::run::Run::server()
         return YARPRUN_ERROR;
     }
 
+    int pipe_events[2];
+    if (yarp::run::impl::pipe(pipe_events) != 0) {
+        CLOSE(pipe_server2manager[0]);
+        CLOSE(pipe_server2manager[1]);
+        CLOSE(pipe_manager2server[0]);
+        CLOSE(pipe_manager2server[1]);
+        return YARPRUN_ERROR;
+    }
+    bool descriptorsReady = true;
+    for (int fd : {pipe_server2manager[0], pipe_server2manager[1],
+                   pipe_manager2server[0], pipe_manager2server[1],
+                   pipe_events[0], pipe_events[1]}) {
+        descriptorsReady = (fcntl(fd, F_SETFD, FD_CLOEXEC) != -1) && descriptorsReady;
+    }
+    for (int fd : pipe_events) {
+        descriptorsReady = (fcntl(fd, F_SETFL, O_NONBLOCK) != -1) && descriptorsReady;
+    }
+    if (!descriptorsReady) {
+        for (int fd : {pipe_server2manager[0], pipe_server2manager[1],
+                       pipe_manager2server[0], pipe_manager2server[1],
+                       pipe_events[0], pipe_events[1]}) { CLOSE(fd); }
+        return YARPRUN_ERROR;
+    }
+    const std::string session = newRunSession();
     int pid_process_manager=yarp::run::impl::fork();
 
     if (IS_INVALID(pid_process_manager))
@@ -487,6 +564,8 @@ int yarp::run::Run::server()
         CLOSE(pipe_manager2server[WRITE_TO_PIPE]);
         CLOSE(pipe_manager2server[READ_FROM_PIPE]);
 
+        CLOSE(pipe_events[0]);
+        CLOSE(pipe_events[1]);
         fprintf(stderr, "Can't fork process manager because %s\n", strerror(error));
         fflush(stderr);
 
@@ -499,7 +578,11 @@ int yarp::run::Run::server()
 
         CLOSE(pipe_server2manager[READ_FROM_PIPE]);
         CLOSE(pipe_manager2server[WRITE_TO_PIPE]);
+        CLOSE(pipe_events[WRITE_TO_PIPE]);
 
+        RunEventPublisher events;
+        RunEventPipe eventPipe(pipe_events[READ_FROM_PIPE]);
+        std::int64_t launches = 0;
         yarp::os::RpcServer port;
 
         if (!port.open(mPortName))
@@ -509,8 +592,18 @@ int yarp::run::Run::server()
             if (mPortName[0] != '/') {
                 yError("Invalid port name '%s', it should start with '/'\n", mPortName.c_str());
             }
+            CLOSE(pipe_server2manager[WRITE_TO_PIPE]);
+            CLOSE(pipe_manager2server[READ_FROM_PIPE]);
             return YARPRUN_ERROR;
         }
+        if (!events.open(mPortName)) {
+            yError() << "Yarprun failed to open event port";
+            CLOSE(pipe_server2manager[WRITE_TO_PIPE]);
+            CLOSE(pipe_manager2server[READ_FROM_PIPE]);
+            return YARPRUN_ERROR;
+        }
+        eventPipe.startReader([&](yarp::os::Bottle event) { events.push(std::move(event)); },
+                              [&] { events.interrupt(); });
         yarp::os::Bottle cmd, reply;
         cmd.addString("set");
         cmd.addString(port.getName());
@@ -542,6 +635,8 @@ int yarp::run::Run::server()
             if (!pServerPort) {
                 break;
             }
+
+            if (eventRequest(msg, port, mPortName, session, launches)) { continue; }
 
             if (msg.check("sysinfo"))
             {
@@ -621,14 +716,33 @@ int yarp::run::Run::server()
 
         CLOSE(pipe_server2manager[WRITE_TO_PIPE]);
         CLOSE(pipe_manager2server[READ_FROM_PIPE]);
+        CLOSE(pipe_events[READ_FROM_PIPE]);
+
+        // No YARP port is opened in this process for event delivery.
+        RunEventPipe eventPipe(pipe_events[WRITE_TO_PIPE]);
+        eventPipe.startWriter();
+        std::int64_t sequence = 0;
 
         //yarp::os::Network::init();
 
         mProcessVector=new YarpRunInfoVector;
         mStdioVector=new YarpRunInfoVector;
+        mProcessVector->setExitSink([&](yarp::os::Bottle event) {
+            stampEvent(event, mPortName, session, ++sequence);
+            eventPipe.push(std::move(event));
+        });
 
         mBraveZombieHunter=new ZombieHunterThread;
-        mBraveZombieHunter->start();
+        if (!mBraveZombieHunter->start()) {
+            delete mBraveZombieHunter;
+            mBraveZombieHunter = nullptr;
+            delete mProcessVector;
+            delete mStdioVector;
+            mProcessVector = mStdioVector = nullptr;
+            CLOSE(pipe_server2manager[READ_FROM_PIPE]);
+            CLOSE(pipe_manager2server[WRITE_TO_PIPE]);
+            return YARPRUN_ERROR;
+        }
 
         yarp::os::impl::signal(SIGCHLD, sigchld_handler);
         //yarp::os::impl::signal(SIGINT, SIG_IGN);
@@ -842,6 +956,7 @@ int yarp::run::Run::server()
 
         mProcessVector->Killall(SIGTERM);
 
+        yarp::os::impl::signal(SIGCHLD, SIG_DFL);
         if (mBraveZombieHunter)
         {
             mBraveZombieHunter->stop();
@@ -852,6 +967,7 @@ int yarp::run::Run::server()
         delete mProcessVector;
 
         delete mStdioVector;
+        mProcessVector = mStdioVector = nullptr;
 
         //yarp::os::Network::fini();
 

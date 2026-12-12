@@ -36,6 +36,17 @@
 // CLIENT
 int yarp::run::Run::client(yarp::os::Property& config)
 {
+    if (config.check("events")) {
+        if (config.find("on").asString().empty()) {
+            Help("SYNTAX ERROR: missing remote server");
+            return YARPRUN_ERROR;
+        }
+        yarp::os::Bottle msg;
+        msg.addList().addString("events");
+        const auto response = sendMsg(msg, config.find("on").asString());
+        return response.find("version").asInt32() == 1 ? 0 : YARPRUN_ERROR;
+    }
+
     // WITH STDIO
     //
     if (config.check("cmd") && config.check("stdio"))
@@ -71,6 +82,9 @@ int yarp::run::Run::client(yarp::os::Property& config)
         msg.addList()=config.findGroup("stdio");
         msg.addList()=config.findGroup("cmd");
         msg.addList()=config.findGroup("as");
+        if (config.check("launch_id")) {
+            msg.addList() = config.findGroup("launch_id");
+        }
         msg.addList()=config.findGroup("on");
 
         if (config.check("workdir")) {
@@ -139,6 +153,9 @@ int yarp::run::Run::client(yarp::os::Property& config)
         yarp::os::Bottle msg;
         msg.addList()=config.findGroup("cmd");
         msg.addList()=config.findGroup("as");
+        if (config.check("launch_id")) {
+            msg.addList() = config.findGroup("launch_id");
+        }
 
         if (config.check("workdir")) {
             msg.addList() = config.findGroup("workdir");
@@ -371,6 +388,7 @@ void yarp::run::Run::Help(const char *msg)
     fprintf(stderr, "yarp run --on SERVERPORT --kill TAG SIGNUM\nsend SIGNUM signal to TAG command\n\n");
     fprintf(stderr, "yarp run --on SERVERPORT --sigterm TAG\nterminate TAG command\n\n");
     fprintf(stderr, "yarp run --on SERVERPORT --sigtermall\nterminate all commands\n\n");
+    fprintf(stderr, "yarp run --on SERVERPORT --events\nreport the process-event port and protocol\n\n");
     fprintf(stderr, "yarp run --on SERVERPORT --ps\nreport commands running on SERVERPORT\n\n");
     fprintf(stderr, "yarp run --on SERVERPORT --isrunning TAG\nTAG command is running?\n\n");
     fprintf(stderr, "yarp run --on SERVERPORT --sysinfo\nreport system information of SERVERPORT\n\n");
@@ -502,6 +520,9 @@ bool yarp::run::Run::start(const std::string &node, yarp::os::Property &command,
     grp.addString(command.find("parameters").asString().c_str());
     msg.addList()=grp;
 
+    if (command.check("launch_id")) {
+        msg.addList() = command.findGroup("launch_id");
+    }
     printf(":: %s\n", msg.toString().c_str());
 
     response=sendMsg(msg, dest_srv);

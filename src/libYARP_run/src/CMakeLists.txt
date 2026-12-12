@@ -4,11 +4,14 @@
 add_library(YARP_run)
 add_library(YARP::YARP_run ALIAS YARP_run)
 
+find_package(Threads REQUIRED)
+
 set(YARP_run_HDRS
   yarp/run/Run.h
 )
 
 set(YARP_run_IMPL_HDRS
+  yarp/run/impl/RunEvents.h
   yarp/run/impl/RunCheckpoints.h
   yarp/run/impl/RunProcManager.h
   yarp/run/impl/RunReadWrite.h
@@ -30,6 +33,7 @@ set(YARP_run_SRCS
 )
 
 set(YARP_run_IMPL_SRCS
+  yarp/run/impl/RunEvents.cpp
   yarp/run/impl/RunCheckpoints.cpp
   yarp/run/impl/RunProcManager.cpp
   yarp/run/impl/RunReadWrite.cpp
@@ -75,8 +79,8 @@ endif()
 include(YarpRenamedOption)
 yarp_renamed_option(ENABLE_YARPRUN_LOG YARP_ENABLE_YARPRUN_LOG) # Since YARP 3.3
 
-target_link_libraries(YARP_run PRIVATE YARP::YARP_os)
-list(APPEND YARP_run_PRIVATE_DEPS YARP_os)
+target_link_libraries(YARP_run PRIVATE YARP::YARP_os Threads::Threads)
+list(APPEND YARP_run_PRIVATE_DEPS YARP_os Threads)
 
 if(YARP_HAS_ACE)
   target_compile_definitions(YARP_run PRIVATE YARP_HAS_ACE)

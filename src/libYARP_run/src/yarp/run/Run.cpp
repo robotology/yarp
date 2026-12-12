@@ -6,6 +6,7 @@
 
 #include <yarp/run/Run.h>
 #include <yarp/run/impl/RunCheckpoints.h>
+#include <yarp/run/impl/RunEvents.h>
 #include <yarp/run/impl/RunProcManager.h>
 #include <yarp/run/impl/RunReadWrite.h>
 #include <yarp/run/impl/PlatformStdlib.h>
@@ -362,6 +363,7 @@ int yarp::run::Run::main(int argc, char *argv[])
      || config.check("exit")
      || config.check("isrunning")
      || config.check("ps")
+     || config.check("events")
      || config.check("env")
      || config.check("sysinfo")
      || config.check("which"))
@@ -735,6 +737,7 @@ int yarp::run::Run::executeCmdAndStdio(const  yarp::os::Bottle& msg, yarp::os::B
                                                    false);
 
     pInf->setCmd(strCmd);
+    pInf->setLaunchId(msg.find("launch_id").asString());
     if (msg.check("env"))
     {
         pInf->setEnv(msg.find("env").asString());
@@ -961,6 +964,7 @@ int yarp::run::Run::executeCmdStdout(const  yarp::os::Bottle& msg, yarp::os::Bot
 
 
     pInf->setCmd(strCmd);
+    pInf->setLaunchId(msg.find("launch_id").asString());
     if (msg.check("env"))
     {
         pInf->setEnv(msg.find("env").asString());
@@ -1100,6 +1104,7 @@ int yarp::run::Run::executeCmd(const  yarp::os::Bottle& msg, yarp::os::Bottle& r
                                            cmd_process_info.hProcess,
                                            false);
     pInf->setCmd(strCmd);
+    pInf->setLaunchId(msg.find("launch_id").asString());
     if (msg.check("env"))
         pInf->setEnv(msg.find("env").asString());
 
@@ -1251,13 +1256,13 @@ void parseArguments(char *io_pLine, int *o_pArgc, char **o_pArgv)
     }
 }
 
-void yarp::run::Run::CleanZombie(int pid)
+void yarp::run::Run::CleanZombie(int pid, int status)
 {
-    bool bFound=mProcessVector && mProcessVector->CleanZombie(pid);
+    bool bFound=mProcessVector && mProcessVector->CleanZombie(pid, status);
 
     if (!bFound) {
         if (mStdioVector) {
-            mStdioVector->CleanZombie(pid);
+            mStdioVector->CleanZombie(pid, status);
         }
     }
 }
@@ -1266,6 +1271,7 @@ void yarp::run::Run::CleanZombie(int pid)
 
 int yarp::run::Run::executeCmdAndStdio(const yarp::os::Bottle& msg, yarp::os::Bottle& result)
 {
+    std::lock_guard<std::mutex> creationLock(yarp::run::impl::processCreationMutex());
     std::string strAlias=msg.find("as").asString();
     std::string strCmd=msg.find("cmd").asString();
     std::string strStdio=msg.find("stdio").asString();
@@ -1646,6 +1652,7 @@ int yarp::run::Run::executeCmdAndStdio(const yarp::os::Bottle& msg, yarp::os::Bo
                     );
 
                 pInf->setCmd(strCmd);
+                pInf->setLaunchId(msg.find("launch_id").asString());
 
                 if (msg.check("env"))
                 {
@@ -1712,6 +1719,7 @@ int yarp::run::Run::executeCmdAndStdio(const yarp::os::Bottle& msg, yarp::os::Bo
 
 int yarp::run::Run::executeCmdStdout(const yarp::os::Bottle& msg, yarp::os::Bottle& result, std::string& loggerName)
 {
+    std::lock_guard<std::mutex> creationLock(yarp::run::impl::processCreationMutex());
     std::string proc_label = getProcLabel(msg);
 
     std::string strAlias=msg.find("as").asString();
@@ -2009,6 +2017,7 @@ int yarp::run::Run::executeCmdStdout(const yarp::os::Bottle& msg, yarp::os::Bott
                     );
 
                 pInf->setCmd(strCmd);
+                pInf->setLaunchId(msg.find("launch_id").asString());
 
                 if (msg.check("env"))
                 {
@@ -2074,6 +2083,7 @@ int yarp::run::Run::executeCmdStdout(const yarp::os::Bottle& msg, yarp::os::Bott
 
 int yarp::run::Run::userStdio(const yarp::os::Bottle& msg, yarp::os::Bottle& result)
 {
+    std::lock_guard<std::mutex> creationLock(yarp::run::impl::processCreationMutex());
     std::string strAlias=msg.find("as").asString();
     std::string strUUID=msg.find("stdiouuid").asString();
 
@@ -2262,6 +2272,7 @@ int yarp::run::Run::userStdio(const yarp::os::Bottle& msg, yarp::os::Bottle& res
 
 int yarp::run::Run::executeCmd(const yarp::os::Bottle& msg, yarp::os::Bottle& result)
 {
+    std::lock_guard<std::mutex> creationLock(yarp::run::impl::processCreationMutex());
     std::string strAlias(msg.find("as").asString());
     std::string strCmd(msg.find("cmd").toString());
 
@@ -2440,6 +2451,7 @@ int yarp::run::Run::executeCmd(const yarp::os::Bottle& msg, yarp::os::Bottle& re
     {
         auto* pInf = new YarpRunProcInfo(strAlias, mPortName, pid_cmd, nullptr, false);
         pInf->setCmd(strCmd);
+        pInf->setLaunchId(msg.find("launch_id").asString());
         if (msg.check("env")) {
             pInf->setEnv(msg.find("env").asString());
         }

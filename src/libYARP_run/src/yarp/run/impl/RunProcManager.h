@@ -22,9 +22,13 @@
 #endif
 
 #include <cstdio>
+#include <cstdint>
 #include <yarp/run/Run.h>
 #include <yarp/os/Bottle.h>
 #include <mutex>
+#include <functional>
+#include <thread>
+#include <atomic>
 #include <string>
 #include <yarp/os/impl/PlatformSignal.h>
 
@@ -44,64 +48,14 @@ int SIGNAL(int pid, int signum);
 class ZombieHunterThread : public yarp::os::Thread
 {
 public:
-    ZombieHunterThread()
-    {
-        int warn_suppress = yarp::run::impl::pipe(pipe_sync);
-        YARP_UNUSED(warn_suppress);
-    }
-    virtual ~ZombieHunterThread(){}
+    ~ZombieHunterThread() override;
+    bool threadInit() override;
+    void onStop() override;
+    void run() override;
+    void sigchldHandler();
 
-    void onStop() override
-    {
-        close(pipe_sync[0]);
-        close(pipe_sync[1]);
-    }
-
-    void run() override
-    {
-        char dummy[8];
-
-        while (!isStopping())
-        {
-
-            if (read(pipe_sync[0], dummy, sizeof(char) * 8) <= 0) {
-                //If EOF or error
-                break;
-            }
-            //else if I'm here it means a child has terminated
-            //If I call wait I can find the exit status of the child process
-
-            while (true)
-            {
-                //check exit status of the child
-                PID zombie = yarp::os::impl::wait(nullptr);
-                //PID can be:
-                // - Child stopped or terminated => PID of child
-                // - Error => -1
-
-                //PID zombie=waitpid(-1, nullptr, WNOHANG);
-
-                if (zombie > 0)
-                {
-                    //Remove child information from the process info table
-                    yarp::run::Run::CleanZombie(zombie);
-                }
-                else
-                {
-                    break;
-                }
-            }
-        }
-    }
-
-    void sigchldHandler()
-    {
-        ssize_t warn_suppress = write(pipe_sync[1], "zombie", sizeof(char) * (strlen("zombie") + 1));
-        YARP_UNUSED(warn_suppress);
-    }
-
-protected:
-    int pipe_sync[2];
+private:
+    int pipe_sync[2]{-1, -1};
 };
 
 #endif
@@ -113,10 +67,7 @@ class YarpRunProcInfo
 {
 public:
     YarpRunProcInfo(std::string& alias, std::string& on, PID pidCmd, HANDLE handleCmd, bool hold);
-    virtual ~YarpRunProcInfo()
-    {
-
-    }
+    virtual ~YarpRunProcInfo();
     bool Match(std::string& alias){ return mAlias==alias; }
 #if !defined(_WIN32)
     virtual bool Clean(PID pid, YarpRunProcInfo* &pRef)
@@ -140,6 +91,7 @@ public:
 
     virtual void finalize(){}
 
+    void setLaunchId(const std::string& id) { mLaunchId = id; }
     void setCmd(const std::string& cmd) { mCmd = cmd; }
     void setEnv(const std::string& env) { mEnv = env; }
 
@@ -152,6 +104,12 @@ protected:
 
     HANDLE mHandleCmd; // only windows
     bool mHold;        // only linux
+
+    std::string mLaunchId;
+#if defined(_WIN32)
+    HANDLE mWaitHandle{nullptr};
+#endif
+    yarp::os::Bottle exitEvent(const std::string& reason, std::int64_t status) const;
 
     std::string mCmd;
     std::string mEnv;
@@ -171,11 +129,13 @@ public:
     int Killall(int signum);
 
 #if defined(_WIN32)
-    HANDLE hZombieHunter;
-    void GetHandles(HANDLE* &lpHandles, DWORD &nCount);
+    void stopWatching();
 #else
-    bool CleanZombie(int zombie);
+    bool CleanZombie(int zombie, int status);
 #endif
+
+    using ExitSink = std::function<void(yarp::os::Bottle)>;
+    void setExitSink(ExitSink sink);
 
     yarp::os::Bottle PS();
     bool IsRunning(std::string &alias);
@@ -184,6 +144,13 @@ public:
 
 protected:
     void Pack();
+    ExitSink exitSink;
+#if defined(_WIN32)
+    void watchProcesses();
+    HANDLE changed{nullptr};
+    std::atomic<bool> stopping{false};
+    std::thread watcher;
+#endif
 
     static const int MAX_PROCESSES=1024;
     int m_nProcesses;
