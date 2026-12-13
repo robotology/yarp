@@ -322,7 +322,7 @@ bool LocalBroker::kill()
     stopStdout();
 #else
     stopStdout();
-    stopCmd(ID);
+    killCmd(ID);
 #endif
 
     double base = SystemClock::nowSystem();
