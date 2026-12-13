@@ -171,6 +171,7 @@ bool Ready::timeout(double base, double timeout)
 
 void Ready::startModule()
 {
+    executable->setCurrentLaunch({});
 
     ErrorLogger* logger = ErrorLogger::Instance();
 
@@ -225,8 +226,15 @@ void Ready::startModule()
         yarp::os::SystemClock::delaySystem(executable->getPostExecWait());
     }
     executable->restoreOriginalPostExecWait();
-    executable->setCurrentLaunch({});
-    if(!executable->getBroker()->start())
+    auto* broker = executable->getBroker();
+    auto previousLaunch = broker->processExit();
+    const bool started = broker->start();
+    auto launch = broker->processExit();
+    // A short-lived child can exit before the broker confirms startup.
+    if (started || launch != previousLaunch) {
+        executable->setCurrentLaunch(launch);
+    }
+    if (!started)
     {
         OSTRINGSTREAM msg;
         msg<<"cannot run "<<executable->getCommand()<<" on "<<executable->getHost();
@@ -240,7 +248,6 @@ void Ready::startModule()
     }
     else
     {
-        executable->setCurrentLaunch(executable->getBroker()->processExit());
         castEvent(EventFactory::startModuleEventOk);
         executable->getEvent()->onExecutableStart(executable);
     }

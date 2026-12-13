@@ -39,6 +39,7 @@
         SetEvent(static_cast<HANDLE>(context));
     }
 #else // LINUX
+    #include <yarp/os/impl/PlatformSignal.h>
     #include <unistd.h>
     #include <fcntl.h>
 
@@ -372,6 +373,12 @@ bool YarpRunInfoVector::CleanZombie(int zombie, int status)
             const bool signaled = WIFSIGNALED(status);
             event = m_apList[i]->exitEvent(signaled ? "signal" : "exit",
                                           signaled ? WTERMSIG(status) : WEXITSTATUS(status));
+            if (signaled) {
+                const char* name = yarp::os::impl::signalName(WTERMSIG(status));
+                if (*name) {
+                    yarp::run::impl::addEventField(event, "signal_name", yarp::os::Value(name));
+                }
+            }
         }
         if (m_apList[i] && m_apList[i]->Clean(zombie, pZombie))
         {

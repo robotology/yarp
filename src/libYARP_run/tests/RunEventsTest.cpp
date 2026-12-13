@@ -159,6 +159,7 @@ TEST_CASE("run::exitEvents", "[yarp::run]")
     auto event = server.nextEvent();
     CHECK(event.find("reason").asString() == "signal");
     CHECK(event.find("status").asInt64() == SIGTERM);
+    CHECK(event.find("signal_name").asString() == "SIGTERM");
 
     REQUIRE(server.launch("crashed", "crash-id", "0 0 " + std::to_string(SIGSEGV)).get(0).asInt32() > 0);
     event = server.nextEvent();

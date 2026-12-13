@@ -36,7 +36,7 @@ Bottles containing named groups, for example:
 
 \verbatim
 (event exited) (tag camera) (launch_id camera-42) (pid 12345)
-(reason signal) (status 15) (version 1) (server /SERVERPORT)
+(reason signal) (status 15) (signal_name SIGTERM) (version 1) (server /SERVERPORT)
 (session 0123456789abcdef0123456789abcdef) (sequence 42)
 \endverbatim
 
@@ -54,6 +54,7 @@ Each Bottle contains the following fields:
 | `pid` | The command PID (exit events only). |
 | `reason` | `exit`, `signal` (Unix), or `unknown` (exit events only). |
 | `status` | Exit code or signal number, according to `reason`. |
+| `signal_name` | Optional symbolic signal name from the execution host, when available. |
 
 Only the command produces an exit event; stdin/stdout/terminal helpers do not.
 Normal termination, external termination, and termination requested through

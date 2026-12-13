@@ -55,6 +55,9 @@ TEST_CASE("manager::localChildExit", "[yarp::manager]")
         REQUIRE(launch);
     }
     REQUIRE(waitForExit(*launch));
+    REQUIRE(launch->exitStatus());
+    CHECK(launch->exitStatus()->reason == ExitStatus::Reason::ExitCode);
+    CHECK(launch->exitStatus()->code == 0);
     int calls = 0;
     launch->observe([&] { ++calls; });
     launch->notify();
@@ -81,19 +84,52 @@ TEST_CASE("manager::yarprunExitListener", "[yarp::manager]")
     auto starting = std::make_shared<ProcessExit>();
     const auto firstId = listener->track("module", first);
     listener->confirm(firstId);
-    listener->confirm(listener->track("module", second));
-    listener->track("module", starting);
+    const auto secondId = listener->track("module", second);
+    listener->confirm(secondId);
+    const auto startingId = listener->track("module", starting);
 
     Bottle exit("(version 1) (session server1) (sequence 1) (event exited) (tag module)");
     exit.addList() = Bottle{Value("server"), Value(host)};
     exit.addList() = Bottle{Value("launch_id"), Value(firstId)};
+    // 137 is also a valid application exit code.
+    exit.addList() = Bottle{Value("reason"), Value("exit")};
+    exit.addList() = Bottle{Value("status"), Value(137)};
     REQUIRE(events.write(exit));
     REQUIRE(waitForExit(*first));
+    CHECK(first->exitStatus()->reason == ExitStatus::Reason::ExitCode);
+    CHECK(first->exitStatus()->code == 137);
     CHECK_FALSE(second->hasExited());
 
     Bottle overflow("(version 1) (session server1) (sequence 3) (event resync_required)");
     overflow.addList() = Bottle{Value("server"), Value(host)};
     REQUIRE(events.write(overflow));
     REQUIRE(waitForExit(*second));
+    CHECK(second->exitStatus()->reason == ExitStatus::Reason::Unknown);
     CHECK_FALSE(starting->hasExited());
+
+    // A real exit may follow a snapshot. Its signal name belongs to the server.
+    Bottle signal("(version 1) (session server1) (sequence 4) (event exited) (tag module)"
+                  " (reason signal) (status 15) (signal_name SIGTERM)");
+    signal.addList() = Bottle{Value("server"), Value(host)};
+    signal.addList() = Bottle{Value("launch_id"), Value(secondId)};
+    REQUIRE(events.write(signal));
+    const auto deadline = SystemClock::nowSystem() + 5.0;
+    while (second->exitStatus()->reason == ExitStatus::Reason::Unknown && SystemClock::nowSystem() < deadline) {
+        SystemClock::delaySystem(0.01);
+    }
+    const auto result = second->exitStatus();
+    CHECK(result->reason == ExitStatus::Reason::Signal);
+    CHECK(result->code == 15);
+    CHECK(result->signalName == "SIGTERM");
+
+    // Older servers only supply a signal number.
+    Bottle legacy("(version 1) (session server1) (sequence 5) (event exited) (tag module)"
+                  " (reason signal) (status 9)");
+    legacy.addList() = Bottle{Value("server"), Value(host)};
+    legacy.addList() = Bottle{Value("launch_id"), Value(startingId)};
+    REQUIRE(events.write(legacy));
+    REQUIRE(waitForExit(*starting));
+    CHECK(starting->exitStatus()->reason == ExitStatus::Reason::Signal);
+    CHECK(starting->exitStatus()->code == 9);
+    CHECK(starting->exitStatus()->signalName.empty());
 }

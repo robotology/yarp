@@ -19,6 +19,57 @@
 #include <QMdiArea>
 
 
+namespace {
+
+constexpr int moduleStoppedRole = Qt::UserRole;
+constexpr int moduleHasRunRole = Qt::UserRole + 1;
+
+void setModuleWaiting(QTreeWidgetItem* item)
+{
+    item->setData(2, moduleStoppedRole, false);
+    item->setText(2, "waiting");
+    item->setToolTip(2, {});
+}
+
+void showStoppedStatus(QTreeWidgetItem* item, const std::shared_ptr<yarp::manager::ProcessExit>& launch)
+{
+    using yarp::manager::ExitStatus;
+    const auto status = launch ? launch->exitStatus() : std::nullopt;
+    QString label = "Stopped";
+    QString description;
+    if (status && status->reason == ExitStatus::Reason::ExitCode) {
+        label = QString("Exit %1").arg(status->code);
+        description = QString("Process exited with code %1.").arg(status->code);
+    } else if (status && status->reason == ExitStatus::Reason::Signal) {
+        label = QString::fromStdString(status->signalName);
+        if (label.isEmpty()) {
+            label = QString("Signal %1").arg(status->code);
+            description = QString("Process was terminated by signal %1.").arg(status->code);
+        } else {
+            QString reason = "Process was terminated by %1 (signal %2).";
+            if (label == "SIGSEGV") {
+                reason = "Segmentation fault (%1, signal %2).";
+            } else if (label == "SIGKILL") {
+                reason = "Process was killed by %1 (signal %2).";
+            } else if (label == "SIGABRT") {
+                reason = "Process aborted (%1, signal %2).";
+            } else if (label == "SIGINT") {
+                reason = "Process was interrupted by %1 (signal %2).";
+            }
+            description = reason.arg(label).arg(status->code);
+        }
+    } else if (launch || item->data(2, moduleHasRunRole).toBool()) {
+        description = "Process ended. The exit reason is unavailable.";
+    } else {
+        description = "Module has not been started.";
+    }
+    item->setData(2, moduleStoppedRole, true);
+    item->setText(2, label);
+    item->setToolTip(2, description);
+}
+
+} // namespace
+
 ApplicationViewWidget::ApplicationViewWidget(yarp::manager::Application *app,
                                              yarp::manager::Manager *lazyManager,
                                              yarp::os::Property* config,
@@ -66,7 +117,7 @@ ApplicationViewWidget::ApplicationViewWidget(yarp::manager::Application *app,
 
         ui->moduleList->resizeColumnToContents(0);
         ui->moduleList->resizeColumnToContents(1);
-        ui->moduleList->resizeColumnToContents(2);
+        // Keep the configured Status width for exit codes and signal names.
         ui->moduleList->resizeColumnToContents(3);
         ui->moduleList->resizeColumnToContents(4);
         ui->moduleList->resizeColumnToContents(5);
@@ -637,7 +688,7 @@ void ApplicationViewWidget::updateApplicationWindow()
         }
 
         QStringList l;
-        l << command << id << "stopped" << host << param << stdio << workDir << env;
+        l << command << id << QString() << host << param << stdio << workDir << env;
 
         CustomTreeWidgetItem *it;
         if (!appNode) {
@@ -646,7 +697,7 @@ void ApplicationViewWidget::updateApplicationWindow()
             it = new CustomTreeWidgetItem(appNode, l);
         }
 
-        //it->setFlags(it->flags() | Qt::ItemIsEditable);
+        showStoppedStatus(it, (*moditr)->currentLaunch());
         it->setData(0,Qt::UserRole,yarp::manager::MODULE);
         it->setIcon(0,QIcon(":/close.svg"));
         it->setForeground(2,QColor("#BF0303"));
@@ -819,19 +870,8 @@ bool ApplicationViewWidget::isEditable(QTreeWidgetItem *it,int col)
     yarp::manager::NodeType type = (yarp::manager::NodeType)it->data(0,Qt::UserRole).toInt();
 
     switch (type) {
-    case yarp::manager::MODULE:{
-           if (col == 4 || col == 5 || col == 6 || col == 7) {
-               if (it->text(2) == "stopped") {
-                    return true;
-               }
-           }
-           if (col == 3) {
-                if (it->text(2) == "stopped") {
-                    return true;
-                }
-           }
-        break;
-    }
+    case yarp::manager::MODULE:
+        return col >= 3 && col <= 7 && it->data(2, moduleStoppedRole).toBool();
     case yarp::manager::INOUTD:{
            if (col == 3 || col == 4 || col == 5 || col == 6) {
                if (it->text(2) == "disconnected") {
@@ -900,7 +940,7 @@ bool ApplicationViewWidget::areAllShutdown()
                 return false;
             }
         } else {
-            if (it->text(2) != "stopped") {
+            if (!it->data(2, moduleStoppedRole).toBool()) {
                 return false;
             }
         }
@@ -927,7 +967,7 @@ bool ApplicationViewWidget::areAllNestedApplicationShutdown(QTreeWidgetItem *it)
                 return false;
             }
         } else {
-            if (ch->text(2) != "stopped") {
+            if (!ch->data(2, moduleStoppedRole).toBool()) {
                 return false;
             }
         }
@@ -951,7 +991,7 @@ void ApplicationViewWidget::onAssignHost()
             } else {
                 if (it->isSelected()) {
                     //QString waitHost = QString("%1").arg("?");
-                    it->setText(2,"waiting");
+                    setModuleWaiting(it);
                     it->setText(3,"?");
                 }
             }
@@ -978,7 +1018,7 @@ void ApplicationViewWidget::assignHostNestedApplication(QTreeWidgetItem *it)
         } else {
             if (ch->isSelected()) {
                 //QString waitHost = QString("%1").arg("?");
-                ch->setText(2,"waiting");
+                setModuleWaiting(ch);
                 ch->setText(3,"?");
             }
         }
@@ -1084,7 +1124,7 @@ bool ApplicationViewWidget::onRun()
                                          it->text(6).toLatin1().data(),
                                          it->text(7).toLatin1().data());
 
-                it->setText(2,"waiting");
+                setModuleWaiting(it);
                 it->setIcon(0,QIcon(":/refresh.svg"));
                 it->setForeground(2,QColor("#000000"));
 
@@ -1138,7 +1178,7 @@ void ApplicationViewWidget::runNestedApplication(QTreeWidgetItem *it,std::vector
                                              ch->text(6).toLatin1().data(),
                                              ch->text(7).toLatin1().data());
 
-                    ch->setText(2,"waiting");
+                    setModuleWaiting(ch);
                     ch->setIcon(0,QIcon(":/refresh.svg"));
                     ch->setForeground(2,QColor("#000000"));
                 }
@@ -1175,7 +1215,7 @@ bool ApplicationViewWidget::onStop()
                                          it->text(6).toLatin1().data(),
                                          it->text(7).toLatin1().data());
 
-                it->setText(2,"waiting");
+                setModuleWaiting(it);
                 it->setIcon(0,QIcon(":/refresh.svg"));
                 it->setForeground(2,QColor("#000000"));
 
@@ -1226,7 +1266,7 @@ void ApplicationViewWidget::stopNestedApplication(QTreeWidgetItem *it,std::vecto
                                              ch->text(6).toLatin1().data(),
                                              ch->text(7).toLatin1().data());
 
-                    ch->setText(2,"waiting");
+                    setModuleWaiting(ch);
                     ch->setIcon(0,QIcon(":/refresh.svg"));
                     ch->setForeground(2,QColor("#000000"));
                 }
@@ -1266,7 +1306,7 @@ bool ApplicationViewWidget::onKill()
                                          it->text(6).toLatin1().data(),
                                          it->text(7).toLatin1().data());
 
-                it->setText(2,"waiting");
+                setModuleWaiting(it);
                 it->setIcon(0,QIcon(":/refresh22.svg"));
                 it->setForeground(2,QColor("#000000"));
 
@@ -1318,7 +1358,7 @@ void ApplicationViewWidget::killNestedApplication(QTreeWidgetItem *it,std::vecto
                                              ch->text(6).toLatin1().data(),
                                              ch->text(7).toLatin1().data());
 
-                    ch->setText(2,"waiting");
+                    setModuleWaiting(ch);
                     ch->setIcon(0,QIcon(":/refresh.svg"));
                     ch->setForeground(2,QColor("#000000"));
                 }
@@ -1399,7 +1439,7 @@ bool ApplicationViewWidget::onRefresh()
                                          it->text(5).toLatin1().data(),
                                          it->text(6).toLatin1().data(),
                                          it->text(7).toLatin1().data());
-                it->setText(2,"waiting");
+                setModuleWaiting(it);
                 it->setIcon(0,QIcon(":/refresh22.svg"));
                 it->setForeground(2,QColor("#000000"));
             }
@@ -1513,7 +1553,7 @@ void ApplicationViewWidget::refreshNestedApplication(QTreeWidgetItem *it,std::ve
         } else {
             if (ch->isSelected()) {
                 MIDs->push_back(ch->text(1).toInt());
-                ch->setText(2,"waiting");
+                setModuleWaiting(ch);
                 ch->setIcon(0,QIcon(":/refresh22.svg"));
                 ch->setForeground(2,QColor("#000000"));
             }
@@ -2290,28 +2330,36 @@ void ApplicationViewWidget::onProcessExit(int which)
     }
 }
 
-void ApplicationViewWidget::onSelfStart(int which)
+std::shared_ptr<yarp::manager::ProcessExit> ApplicationViewWidget::observeCurrentLaunch(int which)
 {
     auto* exe = safeManager.getExecutableById(which);
-    if (exe) {
-        auto launch = exe->currentLaunch();
-        if (launch) {
-            auto& observed = observedLaunches[which];
-            if (observed != launch) {
-                if (observed) {
-                    observed->observe({});
-                }
-                observed = launch;
-                launch->observe([this, which] { emit processExit(which); });
-            }
-            if (launch->hasExited()) {
-                // The observer has already queued the stopped update.
-                return;
-            }
+    auto launch = exe ? exe->currentLaunch() : nullptr;
+    if (!launch) {
+        return {};
+    }
+    auto& observed = observedLaunches[which];
+    if (observed != launch) {
+        if (observed) {
+            observed->observe({});
         }
+        observed = launch;
+        launch->observe([this, which] { emit processExit(which); });
+    }
+    return launch;
+}
+
+void ApplicationViewWidget::onSelfStart(int which)
+{
+    auto launch = observeCurrentLaunch(which);
+    if (launch && launch->hasExited()) {
+        onProcessExit(which);
+        return;
     }
     QTreeWidgetItem *it = getModRowByID(which);
     if (it) {
+        it->setData(2, moduleStoppedRole, false);
+        it->setData(2, moduleHasRunRole, true);
+        it->setToolTip(2, {});
         it->setText(2,"running");
         it->setIcon(0,QIcon(":/apply.svg"));
         it->setForeground(2,QColor("#008C00"));
@@ -2328,7 +2376,7 @@ void ApplicationViewWidget::onSelfStop(int which)
 {
     QTreeWidgetItem *it = getModRowByID(which);
     if (it) {
-        it->setText(2,"stopped");
+        showStoppedStatus(it, observeCurrentLaunch(which));
         it->setIcon(0,QIcon(":/close.svg"));
         it->setForeground(2,QColor("#BF0303"));
         builder->setModuleRunning(false,which);

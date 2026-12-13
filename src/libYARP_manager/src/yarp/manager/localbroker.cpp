@@ -26,6 +26,7 @@
     #include <sys/types.h>
     #include <sys/stat.h>
     #include <sys/wait.h>
+    #include <yarp/os/impl/PlatformSignal.h>
     #include <fcntl.h>
     #include <cerrno>
     #include <unistd.h>
@@ -253,6 +254,7 @@ bool LocalBroker::start()
     newLaunch();
     ID = ExecuteCmd();
     if (!ID) {
+        discardLaunch();
         return false;
     }
 
@@ -740,10 +742,15 @@ int LocalBroker::ExecuteCmd()
     CloseHandle(cmd_process_info.hThread);
     std::thread([handle = cmd_process_info.hProcess, launch = processExit()] {
         const auto result = WaitForSingleObject(handle, INFINITE);
-        CloseHandle(handle);
         if (result == WAIT_OBJECT_0) {
-            launch->notify();
+            DWORD code;
+            if (GetExitCodeProcess(handle, &code)) {
+                launch->notify({ExitStatus::Reason::ExitCode, code, {}});
+            } else {
+                launch->notify();
+            }
         }
+        CloseHandle(handle);
     }).detach();
     return cmd_process_info.dwProcessId;
 }
@@ -1021,11 +1028,17 @@ int LocalBroker::ExecuteCmd()
         // The waiter may outlive this broker when an application view closes.
         // Capture only the child identity and its independent launch record.
         std::thread([pid_cmd, launch = processExit()] {
+            int status;
             pid_t result;
             do {
-                result = waitpid(pid_cmd, nullptr, 0);
+                result = waitpid(pid_cmd, &status, 0);
             } while (result == -1 && errno == EINTR);
-            if (result == pid_cmd || (result == -1 && errno == ECHILD)) {
+            if (result == pid_cmd && WIFEXITED(status)) {
+                launch->notify({ExitStatus::Reason::ExitCode, WEXITSTATUS(status), {}});
+            } else if (result == pid_cmd && WIFSIGNALED(status)) {
+                const int number = WTERMSIG(status);
+                launch->notify({ExitStatus::Reason::Signal, number, yarp::os::impl::signalName(number)});
+            } else if (result == -1 && errno == ECHILD) {
                 launch->notify();
             }
         }).detach();

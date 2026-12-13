@@ -85,6 +85,7 @@ public:
 
 private:
     std::map<int, std::shared_ptr<yarp::manager::ProcessExit>> observedLaunches;
+    std::shared_ptr<yarp::manager::ProcessExit> observeCurrentLaunch(int which);
     void clearExitObservers();
     void collectLoadErrors();
     bool getConRowByID(int id, int *row);

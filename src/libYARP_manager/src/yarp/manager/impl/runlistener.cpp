@@ -116,7 +116,10 @@ void RunListener::reconcile()
     for (const auto& [id, launch] : pending) {
         {
             std::lock_guard<std::mutex> lock(mutex);
-            launches.erase(id);
+            auto it = launches.find(id);
+            if (it != launches.end()) {
+                it->second.confirmed = false;
+            }
         }
         launch->notify();
     }
@@ -150,6 +153,16 @@ void RunListener::onRead(Bottle& event)
         launches.erase(it);
     }
     if (launch) {
-        launch->notify();
+        ExitStatus result;
+        const auto& status = event.find("status");
+        const auto reason = event.find("reason").asString();
+        if (status.isInt32() || status.isInt64()) {
+            if (reason == "exit") {
+                result = {ExitStatus::Reason::ExitCode, status.asInt64(), {}};
+            } else if (reason == "signal") {
+                result = {ExitStatus::Reason::Signal, status.asInt64(), event.find("signal_name").asString()};
+            }
+        }
+        launch->notify(std::move(result));
     }
 }

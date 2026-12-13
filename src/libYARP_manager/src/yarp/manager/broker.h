@@ -72,6 +72,11 @@ protected:
         return result;
     }
 
+    void discardLaunch()
+    {
+        std::atomic_store(&launch, std::shared_ptr<ProcessExit>{});
+    }
+
     unsigned int UNIQUEID;
     BrokerEventSink* eventSink;
     bool bWithWatchDog;
