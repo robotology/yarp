@@ -27,6 +27,7 @@ public:
 
 private:
     explicit RunListener(std::string host);
+    using yarp::os::TypedReaderCallback<yarp::os::Bottle>::onRead;
     void onRead(yarp::os::Bottle& event) override;
     void reconcile();
 

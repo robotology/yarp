@@ -85,14 +85,14 @@ TEST_CASE("manager::yarprunExitListener", "[yarp::manager]")
     listener->track("module", starting);
 
     Bottle exit("(version 1) (session server1) (sequence 1) (event exited) (tag module)");
-    exit.addList().fromString("server " + host);
-    exit.addList().fromString("launch_id " + firstId);
+    exit.addList() = Bottle{Value("server"), Value(host)};
+    exit.addList() = Bottle{Value("launch_id"), Value(firstId)};
     REQUIRE(events.write(exit));
     REQUIRE(waitForExit(*first));
     CHECK_FALSE(second->hasExited());
 
     Bottle overflow("(version 1) (session server1) (sequence 3) (event resync_required)");
-    overflow.addList().fromString("server " + host);
+    overflow.addList() = Bottle{Value("server"), Value(host)};
     REQUIRE(events.write(overflow));
     REQUIRE(waitForExit(*second));
     CHECK_FALSE(starting->hasExited());
