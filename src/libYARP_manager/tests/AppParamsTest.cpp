@@ -337,6 +337,7 @@ TEST_CASE("manager::AppParamsFailureTest", "[yarp::manager]")
             std::ifstream in(file);
             std::stringstream dot;
             dot << in.rdbuf();
+            in.close();
             fs::remove(file);
             return dot.str();
         };
@@ -389,6 +390,7 @@ TEST_CASE("manager::AppParamsSaveTest", "[yarp::manager]")
         std::ifstream in(saved);
         std::stringstream xml;
         xml << in.rdbuf();
+        in.close();
         INFO(xml.str());
         for (const auto& expected : expectedXml) {
             CHECK(xml.str().find(expected) != std::string::npos);
