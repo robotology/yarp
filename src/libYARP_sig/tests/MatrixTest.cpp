@@ -7,13 +7,11 @@
 #include <yarp/sig/Matrix.h>
 #include <yarp/os/impl/BufferedConnectionWriter.h>
 #include <yarp/os/Bottle.h>
+#include <yarp/os/Network.h>
 #include <yarp/os/Thread.h>
 #include <yarp/os/Port.h>
 #include <yarp/os/Time.h>
 #include <yarp/os/DummyConnector.h>
-
-#include <yarp/gsl/Gsl.h>
-#include <yarp/gsl/impl/gsl_structs.h>
 
 #include <cmath>
 #include <vector>
@@ -118,37 +116,6 @@ public:
     Port *portIn;
     bool success;
 };
-
-bool checkConsistency(Matrix &a)
-{
-    gsl_matrix *tmp;
-
-    yarp::gsl::GslMatrix tmpGSL(a);
-    tmp=(gsl_matrix *)(tmpGSL.getGslMatrix());
-
-    bool ret=true;
-    if (tmp->size1 != a.rows()) {
-        ret = false;
-    }
-
-    if (tmp->size2 != a.cols()) {
-        ret = false;
-    }
-
-    if (tmp->block->size != a.cols() * a.rows()) {
-        ret = false;
-    }
-
-    if (tmp->data != a.data()) {
-        ret = false;
-    }
-
-    if (tmp->block->data != a.data()) {
-        ret = false;
-    }
-
-    return ret;
-}
 
 void makeTestMatrix(Matrix& m, unsigned int rr, unsigned int cc)
 {
@@ -388,23 +355,6 @@ TEST_CASE("sig::MatrixTest", "[yarp::sig]")
             kk+=C;
         }
         CHECK(ok); // elements match
-    }
-
-    SECTION("check gsl.")
-    {
-        Matrix a(5, 5);
-        Matrix b;
-        b = a;
-        CHECK(checkConsistency(a)); // gsldata consistent after creation
-        CHECK(checkConsistency(b)); // gsldata consistent after copy
-        b.resize(100, 100);
-        CHECK(checkConsistency(b)); // gsldata consistent after resize
-
-        Matrix s = a.submatrix(1, 1, 2, 2);
-        checkConsistency(s);
-        CHECK(checkConsistency(s)); // gsldata consistent for submatrix
-        Matrix c = a;
-        CHECK(checkConsistency(c)); // gsldata consistent after init
     }
 
     SECTION("check resize.")

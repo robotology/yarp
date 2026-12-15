@@ -29,7 +29,6 @@ target_link_libraries(harness_sig
     YARP_harness
     YARP::YARP_os
     YARP::YARP_sig
-    YARP::YARP_gsl
 )
 
 set_property(TARGET harness_sig PROPERTY FOLDER "Test")

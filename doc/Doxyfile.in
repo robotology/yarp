@@ -178,7 +178,6 @@ STRIP_FROM_INC_PATH    = @CMAKE_SOURCE_DIR@/src/libYARP_conf/src/ \
                          @CMAKE_SOURCE_DIR@/src/libYARP_dev/src/ \
                          @CMAKE_SOURCE_DIR@/src/libYARP_math/src/ \
                          @CMAKE_SOURCE_DIR@/src/libYARP_name/src/ \
-                         @CMAKE_SOURCE_DIR@/src/libYARP_gsl/src/ \
                          @CMAKE_SOURCE_DIR@/src/libYARP_eigen/src/ \
                          @CMAKE_SOURCE_DIR@/src/libYARP_pcl/src/ \
                          @CMAKE_SOURCE_DIR@/src/libYARP_cv/src/ \
@@ -890,7 +889,6 @@ INPUT                  = @CMAKE_SOURCE_DIR@/src/libYARP_conf/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_dev/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_math/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_name/src \
-                         @CMAKE_SOURCE_DIR@/src/libYARP_gsl/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_eigen/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_pcl/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_cv/src \
@@ -2297,7 +2295,6 @@ INCLUDE_PATH           = @CMAKE_SOURCE_DIR@/src/libYARP_conf/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_dev/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_math/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_name/src \
-                         @CMAKE_SOURCE_DIR@/src/libYARP_gsl/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_eigen/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_pcl/src \
                          @CMAKE_SOURCE_DIR@/src/libYARP_cv/src \

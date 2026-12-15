@@ -8,14 +8,12 @@
 
 #include <yarp/os/impl/BufferedConnectionWriter.h>
 #include <yarp/os/Bottle.h>
+#include <yarp/os/Network.h>
 #include <yarp/os/Thread.h>
 #include <yarp/os/Port.h>
 #include <yarp/os/Time.h>
 
 #include <algorithm>
-
-#include <yarp/gsl/Gsl.h>
-#include <yarp/gsl/impl/gsl_structs.h>
 
 #include <catch2/catch_amalgamated.hpp>
 #include <harness.h>
@@ -128,27 +126,6 @@ public:
     bool success;
 };
 
-bool checkConsistency(Vector &a) {
-    gsl_vector *tmp;
-    yarp::gsl::GslVector tmpGSL(a);
-    tmp = (gsl_vector *)(tmpGSL.getGslVector());
-
-    bool ret=true;
-    if ((int)tmp->size != (int)a.size()) {
-        ret = false;
-    }
-
-    if (tmp->data != a.data()) {
-        ret = false;
-    }
-
-    if (tmp->block->data != a.data()) {
-        ret = false;
-    }
-
-    return ret;
-}
-
 Vector functionThatReturnsCopyOfReference(const Vector&a) {
     Vector ret_a = a;
     if (false) { return Vector(0); }
@@ -158,26 +135,6 @@ Vector functionThatReturnsCopyOfReference(const Vector&a) {
 TEST_CASE("sig::VectorTest", "[yarp::sig]")
 {
     NetworkBase::setLocalMode(true);
-
-    SECTION("check gsl")
-    {
-        Vector a(5);
-        Vector b;
-        b=a;
-        CHECK(checkConsistency(a)); // gsldata consistent after creation
-        CHECK(checkConsistency(b)); // gsldata consistent after copy
-        b.resize(100);
-        CHECK(checkConsistency(b)); // gsldata consistent after resize
-
-        for (int k = 0; k < 100; k++) {
-            a.push_back(1.0);
-        }
-
-        checkConsistency(a);
-        CHECK(checkConsistency(a)); // gsldata consistent after push
-        Vector c=a;
-        CHECK(checkConsistency(c)); // gsldata consistent after init
-    }
 
     SECTION("check format")
     {

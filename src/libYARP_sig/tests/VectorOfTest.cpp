@@ -15,8 +15,6 @@
 
 #include <algorithm>
 
-#include <yarp/gsl/impl/gsl_structs.h>
-
 #include <catch2/catch_amalgamated.hpp>
 #include <harness.h>
 

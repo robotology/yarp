@@ -8,20 +8,10 @@
 cmake_minimum_required(VERSION 3.19)
 project(Matrix)
 
-find_package(YARP REQUIRED COMPONENTS sig math gsl)
-find_package(GSL REQUIRED)
+find_package(YARP REQUIRED COMPONENTS sig math)
 
 add_executable(basic_ops)
 target_sources(basic_ops PRIVATE basic_ops.cpp)
 target_include_directories(basic_ops PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(basic_ops YARP::YARP_sig
                                 YARP::YARP_math)
-
-add_executable(gsl_example)
-target_sources(gsl_example PRIVATE gsl_example.cpp)
-target_include_directories(gsl_example PRIVATE ${CMAKE_SOURCE_DIR})
-target_link_libraries(gsl_example PRIVATE YARP::YARP_sig
-                                          YARP::YARP_math
-                                          YARP::YARP_gsl
-                                          GSL::gsl
-                                          GSL::gslcblas)
