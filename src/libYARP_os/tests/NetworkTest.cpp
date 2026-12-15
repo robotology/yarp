@@ -19,6 +19,10 @@
 #include <catch2/catch_amalgamated.hpp>
 #include <harness.h>
 
+#if defined(__APPLE__)
+#  include <sched.h>
+#endif
+
 using namespace yarp::os::impl;
 using namespace yarp::os;
 
@@ -245,8 +249,16 @@ TEST_CASE("os::NetworkTest", "[yarp::os]")
         bt.addString("test");
         p1.write();
         yarp::os::QosStyle style;
+#if defined(__APPLE__)
+        // The numeric values of policies and priorities are platform dependent:
+        // on macOS the policy 0 does not exist (SCHED_OTHER is 1) and the
+        // priority must be in the range allowed for the policy
+        style.setThreadPriority((sched_get_priority_min(SCHED_OTHER) + sched_get_priority_max(SCHED_OTHER)) / 2);
+        style.setThreadPolicy(SCHED_OTHER);
+#else
         style.setThreadPriority(0);
         style.setThreadPolicy(0);
+#endif
         style.setPacketPriorityByLevel(yarp::os::QosStyle::PacketPriorityNormal);
         CHECK(Network::setConnectionQos(p1.getName(), p2.getName(), style, style, false)); // connection Qos working
 

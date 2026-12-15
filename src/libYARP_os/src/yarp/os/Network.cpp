@@ -1511,21 +1511,25 @@ NameStore* NetworkBase::getQueryBypass()
 }
 
 namespace {
-std::mutex& getNetworkMutex()
-{
-    static std::mutex mutex;
-    return mutex;
-}
+// This mutex must not be a function-local static variable: it is locked also at
+// exit, by the destructor of the Carriers singleton, when it releases the
+// carriers loaded from plugins. Static objects are destroyed in the reverse order
+// of their construction: being at namespace scope, the mutex is constructed when
+// the library is loaded, i.e. before the Carriers singleton (constructed on first
+// use), and therefore it is destroyed after it.
+// Locking a destroyed mutex is undefined behaviour (on macOS it throws
+// std::system_error).
+std::mutex networkMutex;
 } // namespace
 
 void NetworkBase::lock()
 {
-    getNetworkMutex().lock();
+    networkMutex.lock();
 }
 
 void NetworkBase::unlock()
 {
-    getNetworkMutex().unlock();
+    networkMutex.unlock();
 }
 
 
