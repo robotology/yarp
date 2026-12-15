@@ -12,6 +12,9 @@ source_group(
   FILES ${YARP_eigen_HDRS}
 )
 
+# Headers listed as PRIVATE sources only to show the target in IDEs
+target_sources(YARP_eigen PRIVATE ${YARP_eigen_HDRS})
+
 target_include_directories(YARP_eigen
   INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
@@ -29,7 +32,7 @@ list(APPEND YARP_eigen_PUBLIC_DEPS Eigen3)
 # set_property(TARGET YARP_eigen PROPERTY PRIVATE_HEADER ${YARP_eigen_IMPL_HDRS})
 # set_property(TARGET YARP_eigen PROPERTY VERSION ${YARP_VERSION_SHORT})
 # set_property(TARGET YARP_eigen PROPERTY SOVERSION ${YARP_SOVERSION})
-# set_property(TARGET YARP_eigen PROPERTY FOLDER "Libraries")
+set_property(TARGET YARP_eigen PROPERTY FOLDER "Libraries")
 
 
 install(

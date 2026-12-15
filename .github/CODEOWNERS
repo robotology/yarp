@@ -43,7 +43,6 @@
 /src/libYARP_cv/**                               @Nicogene
 /src/libYARP_dev/**                              @randaz81
 /src/libYARP_eigen/**                            @traversaro
-/src/libYARP_gsl/**                              @traversaro
 /src/libYARP_init/**                             @drdanz
 /src/libYARP_logger/**                           @randaz81
 /src/libYARP_manager/**                          @Nicogene

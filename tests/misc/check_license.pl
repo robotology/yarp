@@ -409,15 +409,8 @@ foreach my $filename (@files) {
 
     # GPL2+
     if ("$txt" =~ /$str_gpl2_or_later/s) {
-        if ("$filename" =~ /src\/libYARP_gsl\/.*\.(cpp|h)/ ||
-            "$filename" =~ /example\/matrix\/.*\.(cpp|h)/) {
-            # YARP_gsl library is necessarily GPL2+
-            print_if_verbose "[OK - GPL2+ (.$1)] $filename\n";
-            $ok++;
-        } else {
-            print "[NOT OK - GPL2+] $filename\n";
-            $errors++;
-        }
+        print "[NOT OK - GPL2+] $filename\n";
+        $errors++;
         next;
     } elsif ("$txt" =~ /$str_gpl2_or_later_other/s) {
         print "[NOT OK - GPL2+ (other)] $filename\n";
