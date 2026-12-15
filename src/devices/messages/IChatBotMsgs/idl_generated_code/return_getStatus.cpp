@@ -89,11 +89,11 @@ std::string return_getStatus::toString() const
 bool return_getStatus::read_result(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'result' (yReturnValue)");
         return false;
     }
     if (!reader.read(result)) {
-        reader.fail();
+        reader.fail("field 'result' is not a valid yReturnValue");
         return false;
     }
     return true;
@@ -112,11 +112,11 @@ bool return_getStatus::write_result(const yarp::os::idl::WireWriter& writer) con
 bool return_getStatus::nested_read_result(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'result' (yReturnValue)");
         return false;
     }
     if (!reader.readNested(result)) {
-        reader.fail();
+        reader.fail("field 'result' is not a valid yReturnValue");
         return false;
     }
     return true;
@@ -135,11 +135,11 @@ bool return_getStatus::nested_write_result(const yarp::os::idl::WireWriter& writ
 bool return_getStatus::read_status(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'status' (string)");
         return false;
     }
     if (!reader.readString(status)) {
-        reader.fail();
+        reader.fail("field 'status' is not a valid string");
         return false;
     }
     return true;
@@ -158,11 +158,11 @@ bool return_getStatus::write_status(const yarp::os::idl::WireWriter& writer) con
 bool return_getStatus::nested_read_status(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'status' (string)");
         return false;
     }
     if (!reader.readString(status)) {
-        reader.fail();
+        reader.fail("field 'status' is not a valid string");
         return false;
     }
     return true;

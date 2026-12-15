@@ -89,11 +89,11 @@ std::string return_interact::toString() const
 bool return_interact::read_result(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'result' (yReturnValue)");
         return false;
     }
     if (!reader.read(result)) {
-        reader.fail();
+        reader.fail("field 'result' is not a valid yReturnValue");
         return false;
     }
     return true;
@@ -112,11 +112,11 @@ bool return_interact::write_result(const yarp::os::idl::WireWriter& writer) cons
 bool return_interact::nested_read_result(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'result' (yReturnValue)");
         return false;
     }
     if (!reader.readNested(result)) {
-        reader.fail();
+        reader.fail("field 'result' is not a valid yReturnValue");
         return false;
     }
     return true;
@@ -135,11 +135,11 @@ bool return_interact::nested_write_result(const yarp::os::idl::WireWriter& write
 bool return_interact::read_messageOut(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'messageOut' (string)");
         return false;
     }
     if (!reader.readString(messageOut)) {
-        reader.fail();
+        reader.fail("field 'messageOut' is not a valid string");
         return false;
     }
     return true;
@@ -158,11 +158,11 @@ bool return_interact::write_messageOut(const yarp::os::idl::WireWriter& writer) 
 bool return_interact::nested_read_messageOut(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'messageOut' (string)");
         return false;
     }
     if (!reader.readString(messageOut)) {
-        reader.fail();
+        reader.fail("field 'messageOut' is not a valid string");
         return false;
     }
     return true;
