@@ -97,10 +97,10 @@ The list of committers in the YARP repository (ordered by number of commit) is:
   Ali Paikan
   Silvio Traversaro
   YARP Developers
+  Ettore Landini
   Damiano Enerli
   Andrea Ruzzenenti
   Alessandro Scalzo
-  Ettore Landini
   Elena Ceseracciu
   Stefano Bernagozzi
   Francesco Romano
@@ -133,6 +133,7 @@ The list of committers in the YARP repository (ordered by number of commit) is:
   Nick Tremaroli
   Simone Girardi
   Fabio Valla
+  Prajval Arora
   Arren Glover
   Giulio Romualdi
   Prashanth Ramadoss
@@ -140,6 +141,7 @@ The list of committers in the YARP repository (ordered by number of commit) is:
   Plinio Moreno
   Valentina Vasco
   Yeshasvi Tirupachuri
+  fincatomarta
   Giovanni Saponaro
   Giulia Vezzani
   Jonas Ruesch
@@ -178,7 +180,6 @@ The list of committers in the YARP repository (ordered by number of commit) is:
   Naeem Assif Mirza
   Simone
   Ze Ji
-  fincatomarta
   gauraansh
   vpfkfl753
   Alessandro Croci
@@ -218,8 +219,8 @@ The list of committers in the YARP repository (ordered by number of commit) is:
 
 The list of copyright holders for YARP is:
   Copyright (C) 1995, 2000, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026
-    Istituto Italiano di Tecnologia (IIT) (3355 files)
-    RobotCub Consortium (703 files)
+    Istituto Italiano di Tecnologia (IIT) (3478 files)
+    RobotCub Consortium (696 files)
     Daniel Krieg <krieg@fias.uni-frankfurt.de> (16 files)
     Anne van Rossum <anne@almende.com> (11 files)
     Arjan Gijsberts (9 files)
