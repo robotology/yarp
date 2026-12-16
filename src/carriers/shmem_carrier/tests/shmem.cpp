@@ -151,7 +151,9 @@ TEST_CASE("carriers::shmem", "[carriers]")
             REQUIRE(r != nullptr);
             REQUIRE(r->size() == 2);
             CHECK(r->get(0).asInt32() == static_cast<int>(len));
-            CHECK(r->get(1).asString() == payload);
+            CHECK(r->get(1).asString().size() == payload.size());
+            const bool payload_matches = (r->get(1).asString() == payload);
+            CHECK(payload_matches);
         }
 
         // Small messages must still work after the resize
