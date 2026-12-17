@@ -550,9 +550,11 @@ void StoreString::fromStringNested(const std::string& src)
 bool StoreString::readRaw(ConnectionReader& reader)
 {
     std::int32_t len = reader.expectInt32();
+    if (reader.isError() || len < 0) {
+        return false;
+    }
     x.resize(len);
-    reader.expectBlock(const_cast<char*>(x.data()), len);
-    return true;
+    return reader.expectBlock(const_cast<char*>(x.data()), len);
 }
 
 bool StoreString::writeRaw(ConnectionWriter& writer) const
@@ -608,9 +610,11 @@ void StoreBlob::fromStringNested(const std::string& src)
 bool StoreBlob::readRaw(ConnectionReader& reader)
 {
     std::int32_t len = reader.expectInt32();
+    if (reader.isError() || len < 0) {
+        return false;
+    }
     x.resize(len);
-    reader.expectBlock(const_cast<char*>(x.data()), len);
-    return true;
+    return reader.expectBlock(const_cast<char*>(x.data()), len);
 }
 
 bool StoreBlob::writeRaw(ConnectionWriter& writer) const
@@ -653,8 +657,7 @@ void StoreList::fromStringNested(const std::string& src)
 bool StoreList::readRaw(ConnectionReader& reader)
 {
     // not using the most efficient representation
-    content.read(reader);
-    return true;
+    return content.read(reader);
 }
 
 bool StoreList::writeRaw(ConnectionWriter& writer) const

@@ -612,6 +612,35 @@ TEST_CASE("os::BottleTest", "[yarp::os]")
         CHECK(bo.get(0).asVocab64() == yarp::os::createVocab64('s', 'e', 'n', 'd', 'd', 'a', 't','a'));
     }
 
+    SECTION("test invalid lengths of strings and blobs")
+    {
+        // Writes a bottle containing a single string or blob with the given length field
+        auto readBottle = [](std::int32_t tag, std::int32_t len, const std::string& data, bool nested) {
+            DummyConnector con;
+            ConnectionWriter& writer = con.getWriter();
+            writer.appendInt32(BOTTLE_TAG_LIST);
+            writer.appendInt32(1);
+            if (nested) {
+                writer.appendInt32(BOTTLE_TAG_LIST);
+                writer.appendInt32(1);
+            }
+            writer.appendInt32(tag);
+            writer.appendInt32(len);
+            writer.appendBlock(data.data(), data.size());
+            Bottle bot;
+            return bot.read(con.getReader());
+        };
+
+        for (std::int32_t tag : {BOTTLE_TAG_STRING, BOTTLE_TAG_BLOB}) {
+            for (bool nested : {false, true}) {
+                CHECK(readBottle(tag, 3, "abc", nested));        // valid
+                CHECK(readBottle(tag, 0, "", nested));           // valid, empty
+                CHECK_FALSE(readBottle(tag, -1, "abc", nested)); // negative length
+                CHECK_FALSE(readBottle(tag, 10, "abc", nested)); // truncated data
+            }
+        }
+    }
+
     SECTION("test initializer_list constructor")
     {
         Bottle b { Value(1),

@@ -349,7 +349,11 @@ bool BottleImpl::fromBytes(ConnectionReader& reader)
         yCError(BOTTLEIMPL, "Reader failed, unrecognized object code %" PRId32, id);
         return false;
     }
-    storable->readRaw(reader);
+    if (!storable->readRaw(reader)) {
+        yCError(BOTTLEIMPL, "Reader failed, invalid data for object code %" PRId32, id);
+        delete storable;
+        return false;
+    }
     add(storable);
     return true;
 }
