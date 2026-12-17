@@ -54,7 +54,9 @@ bool WireReader::clear()
         while (pending > 0) {
             char buf[1000];
             size_t next = (pending < sizeof(buf)) ? pending : sizeof(buf);
-            reader.expectBlock(&buf[0], next);
+            if (!reader.expectBlock(&buf[0], next)) {
+                break;
+            }
             pending -= next;
         }
         return true;

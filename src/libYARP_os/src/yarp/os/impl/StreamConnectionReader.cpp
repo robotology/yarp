@@ -14,6 +14,14 @@
 using namespace yarp::os::impl;
 using namespace yarp::os;
 
+namespace {
+// Removes the bytes just read from the remaining message length, without going below zero
+inline void consumeMessageBytes(size_t& messageLen, size_t count)
+{
+    messageLen = (count < messageLen) ? (messageLen - count) : 0;
+}
+} // namespace
+
 StreamConnectionReader::StreamConnectionReader() :
         ConnectionReader(),
         writer(nullptr),
@@ -92,7 +100,7 @@ bool StreamConnectionReader::expectBlock(Bytes& b)
     if (len > 0) {
         yarp::conf::ssize_t rlen = in->readFull(b);
         if (rlen >= 0) {
-            messageLen -= len;
+            consumeMessageBytes(messageLen, len);
             return true;
         }
     }
@@ -112,7 +120,7 @@ std::string StreamConnectionReader::expectLine()
         err = true;
         return {};
     }
-    messageLen -= result.length() + 1;
+    consumeMessageBytes(messageLen, result.length() + 1);
     return result;
 }
 
@@ -171,7 +179,7 @@ inline T StreamConnectionReader::expectType()
         err = true;
         return 0;
     }
-    messageLen -= b.length();
+    consumeMessageBytes(messageLen, b.length());
 
     return static_cast<T>(x);
 }
@@ -242,9 +250,11 @@ std::string StreamConnectionReader::expectText(const char terminatingChar)
     yAssert(in != nullptr);
     bool lsuccess = false;
     std::string result = in->readLine(terminatingChar, &lsuccess);
-    if (lsuccess) {
-        messageLen -= result.length() + 1;
+    if (!lsuccess) {
+        err = true;
+        return {};
     }
+    consumeMessageBytes(messageLen, result.length() + 1);
     return result;
 }
 
