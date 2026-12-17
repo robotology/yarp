@@ -12,6 +12,7 @@
 #include <yarp/os/PeriodicThread.h>
 #include <yarp/dev/Map2DPath.h>
 #include <math.h>
+#include <mutex>
 
 #include "FakeNavigation_ParamsParser.h"
 
@@ -44,6 +45,9 @@ private:
     m_control_out;
 
     int m_time_counter= 0;
+
+    // Protects the state shared between the periodic thread and the interface methods
+    std::mutex m_mutex;
 
 public:
     virtual bool open(yarp::os::Searchable& config) override;
