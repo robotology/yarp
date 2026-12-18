@@ -7,7 +7,6 @@ project(game_server)
 
 find_package(YARP COMPONENTS os REQUIRED)
 
-# using ACE
 add_definitions(-D_REENTRANT)
 
 if(WIN32 AND NOT CYGWIN)

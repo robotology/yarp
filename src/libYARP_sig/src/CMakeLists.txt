@@ -157,14 +157,6 @@ list(APPEND YARP_sig_PUBLIC_DEPS
   YARP_os
 )
 
-# YARP_sig library uses headers from YARP_os impl, and therefore ACE headers
-# are also required.
-if(YARP_HAS_ACE)
-  target_compile_definitions(YARP_sig PRIVATE YARP_HAS_ACE)
-  target_link_libraries(YARP_sig PRIVATE ACE::ACE_INLINE)
-  list(APPEND YARP_sig_PRIVATE_DEPS ACE)
-endif()
-
 if(YARP_HAS_JPEG)
   target_include_directories(YARP_sig SYSTEM PRIVATE ${JPEG_INCLUDE_DIR})
   target_compile_definitions(YARP_sig PRIVATE YARP_HAS_JPEG)

@@ -15,6 +15,9 @@ public:
     bool operator == (const ID& alt) const {
         return x == alt.x;
     }
+    bool operator < (const ID& alt) const {
+        return x < alt.x;
+    }
     long int hash() const {
         return x;
     }

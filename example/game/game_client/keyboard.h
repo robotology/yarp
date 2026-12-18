@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include <yarp/String.h>
+#include <string>
 
-extern yarp::String getCommand();
+extern std::string getCommand();
 
-extern yarp::String getPreparation();
+extern std::string getPreparation();

@@ -11,11 +11,6 @@ yarp_prepare_plugin(gstreamer
 if(NOT SKIP_gstreamer)
   yarp_add_plugin(yarp_gstreamer)
 
-  if(YARP_HAS_ACE)
-  target_compile_definitions(yarp_gstreamer PRIVATE YARP_HAS_ACE)
-  target_link_libraries(yarp_gstreamer PRIVATE ACE::ACE)
-  endif()
-
   target_sources(yarp_gstreamer
     PRIVATE
       GstreamerCarrier.h

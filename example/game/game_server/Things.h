@@ -7,15 +7,13 @@
 #ifndef THINGS_H
 #define THINGS_H
 
-#include <ace/Hash_Map_Manager.h>
-#include <ace/Null_Mutex.h>
+#include <map>
 
 #include "Matrix.h"
 #include "Thing.h"
 
 
-typedef ACE_Hash_Map_Manager<ID,Thing,ACE_Null_Mutex> hthing;
-typedef ACE_Hash_Map_Entry<ID,Thing> hthing_entry;
+typedef std::map<ID, Thing> hthing;
 
 class Things {
 public:
@@ -37,63 +35,56 @@ public:
     ID create() {
         // could also reuse
         ID result = at;
-        created.bind(at,at);
-        things.bind(at,Thing());
+        created.insert(at);
+        things.emplace(at, Thing());
         at = at.asInt32()+1;
         return result;
     }
 
     ID create(ID nat) {
         // could also reuse
-        created.bind(nat,nat);
-        things.bind(nat,Thing());
+        created.insert(nat);
+        things.emplace(nat, Thing());
         getThing(nat).setID(nat);
         return nat;
     }
 
     Thing& getThing(ID x) {
-        hthing_entry *entry;
-        if (0==things.find(x,entry)) {
-            return entry->int_id_;
+        auto it = things.find(x);
+        if (it != things.end()) {
+            return it->second;
         }
         return null_thing;
     }
 
-    bool isThing(ID x) {
-        hthing_entry *entry;
-        if (0==things.find(x,entry)) {
-            return true;
-        }
-        return false;
+    bool isThing(ID x) const {
+        return things.find(x) != things.end();
     }
 
     void destroy(ID x) {
         // prepare for reuse
-        things.unbind(x);
-        created.unbind(x,x);
-        destroyed.bind(x,x);
+        things.erase(x);
+        created.erase(x);
+        destroyed.insert(x);
     }
 
-    bool isDestroyed(ID x) {
-        ID result;
-        return destroyed.find(x,result)==0;
+    bool isDestroyed(ID x) const {
+        return destroyed.find(x) != destroyed.end();
     }
 
     void update() {
         hid remove;
-        for (hid_iterator it=created.begin(); it!=created.end(); it++) {
-            ID id = (*it).ext_id_;
+        for (const auto& id : created) {
             Thing& thing = getThing(id);
 
             thing.update();
 
             if(!thing.isAlive()) {
-                // remove.bind(id,id); // for now, don't do this
+                // remove.insert(id); // for now, don't do this
                 // Players automatically expire from arena when client killed
             }
         }
-        for (hid_iterator it2=remove.begin(); it2!=remove.end(); it2++) {
-            ID id = (*it2).ext_id_;
+        for (const auto& id : remove) {
             destroy(id);
         }
 

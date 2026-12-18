@@ -8,9 +8,7 @@
 #define THING_H
 
 #include <cmath>
-#include <string.h>
-
-#include <ace/OS.h>
+#include <cstring>
 
 #include "ID.h"
 
@@ -25,7 +23,7 @@ private:
     char name[256];
 
 public:
-    Thing() { id = -1; x = y = 0; dx = dy = 0; lifetime = -1; life = 0; }
+    Thing() { id = -1; x = y = 0; dx = dy = 0; lifetime = -1; life = 0; name[0] = '\0'; }
 
     static Thing NOTHING;
 
@@ -68,8 +66,9 @@ public:
 
 
     void setName(const char *txt) {
-        ACE_OS::strncpy(name,txt,sizeof(name));
-        for (unsigned int i=0; i<ACE_OS::strlen(name); i++) {
+        std::strncpy(name,txt,sizeof(name)-1);
+        name[sizeof(name)-1] = '\0';
+        for (size_t i=0; i<std::strlen(name); i++) {
             char ch = name[i];
             if (!((ch>='a'&&ch<='z')||
                   (ch>='A'&&ch<='Z')||

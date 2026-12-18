@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include <string.h>
+#include <cstring>
 #include <stdio.h>
 
 #include "Player.h"
@@ -51,7 +51,7 @@ void Player::apply(int argc, const char *argv[]) {
                             at++;
                         }
                     }
-                    for (unsigned int j=0; j<ACE_OS::strlen(txt); j++)
+                    for (unsigned int j=0; j<std::strlen(txt); j++)
                         if (at<sizeof(buf)-2) {
                             buf[at] = txt[j];
                             at++;
@@ -175,7 +175,7 @@ void Player::apply(const char *command) {
 
     int at = 0;
     int sub_at = 0;
-    for (unsigned int i=0; i<ACE_OS::strlen(command)+1; i++) {
+    for (unsigned int i=0; i<std::strlen(command)+1; i++) {
         if (at<MAX_ARG_CT) {
             char ch = command[i];
             if (ch>=32||ch=='\0') {
