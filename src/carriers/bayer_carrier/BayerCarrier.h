@@ -110,7 +110,7 @@ public:
     }
 
     std::int16_t expectInt16() override {
-        return local->expectInt64();
+        return local->expectInt16();
     }
 
     std::int32_t expectInt32() override {

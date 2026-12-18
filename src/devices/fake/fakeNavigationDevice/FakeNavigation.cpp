@@ -40,11 +40,13 @@ FakeNavigation::FakeNavigation() : yarp::os::PeriodicThread(0.010)
 //module cleanup
 bool FakeNavigation:: close()
 {
+    this->stop();
     return true;
 }
 
 ReturnValue FakeNavigation::gotoTargetByAbsoluteLocation(Map2DLocation loc)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (m_status == NavigationStatusEnum::navigation_status_idle)
     {
         m_status = NavigationStatusEnum::navigation_status_moving;
@@ -74,6 +76,7 @@ ReturnValue FakeNavigation::followPath(const yarp::dev::Nav2D::Map2DPath& path)
 
 ReturnValue FakeNavigation::applyVelocityCommand(double x_vel, double y_vel, double theta_vel, double timeout)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     m_control_out.linear_xvel = x_vel;
     m_control_out.linear_yvel = y_vel;
     m_control_out.angular_vel = theta_vel;
@@ -84,6 +87,7 @@ ReturnValue FakeNavigation::applyVelocityCommand(double x_vel, double y_vel, dou
 
 ReturnValue FakeNavigation::getLastVelocityCommand(double& x_vel, double& y_vel, double& theta_vel)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     double current_time = yarp::os::Time::now();
     x_vel = m_control_out.linear_xvel;
     y_vel = m_control_out.linear_yvel;
@@ -93,6 +97,7 @@ ReturnValue FakeNavigation::getLastVelocityCommand(double& x_vel, double& y_vel,
 
 ReturnValue FakeNavigation::stopNavigation()
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     m_status=NavigationStatusEnum::navigation_status_idle;
     m_absgoal_loc=Map2DLocation();
     return ReturnValue_ok;
@@ -100,6 +105,7 @@ ReturnValue FakeNavigation::stopNavigation()
 
 ReturnValue FakeNavigation::suspendNavigation(double time)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (m_status == NavigationStatusEnum::navigation_status_moving)
     {
         m_status=NavigationStatusEnum::navigation_status_paused;
@@ -109,6 +115,7 @@ ReturnValue FakeNavigation::suspendNavigation(double time)
 
 ReturnValue FakeNavigation::resumeNavigation()
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (m_status == NavigationStatusEnum::navigation_status_paused)
     {
         m_status = NavigationStatusEnum::navigation_status_moving;
@@ -136,18 +143,21 @@ ReturnValue FakeNavigation::getCurrentNavigationMap(yarp::dev::Nav2D::Navigation
 
 ReturnValue FakeNavigation::getNavigationStatus(yarp::dev::Nav2D::NavigationStatusEnum& status)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     status = m_status;
     return ReturnValue_ok;
 }
 
 ReturnValue FakeNavigation::getAbsoluteLocationOfCurrentTarget(Map2DLocation& target)
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     target = m_absgoal_loc;
     return ReturnValue_ok;
 }
 
 ReturnValue FakeNavigation::recomputeCurrentNavigationPath()
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (m_status == NavigationStatusEnum::navigation_status_moving)
     {
         //do something
@@ -173,6 +183,7 @@ void FakeNavigation::threadRelease()
 
 void FakeNavigation::run()
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if (m_status == NavigationStatusEnum::navigation_status_moving)
     {
         if (m_time_counter>0)

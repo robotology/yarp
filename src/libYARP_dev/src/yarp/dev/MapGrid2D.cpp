@@ -887,7 +887,13 @@ bool MapGrid2D::read(yarp::os::ConnectionReader& connection)
     connection.expectInt32();
     int siz = connection.expectInt32();
     char buff[255]; memset(buff, 0, 255);
-    connection.expectBlock((char*)buff, siz);
+    // the last byte of buff is reserved for the string terminator
+    if (siz < 0 || siz >= static_cast<int>(sizeof(buff))) {
+        return false;
+    }
+    if (!connection.expectBlock((char*)buff, siz)) {
+        return false;
+    }
     m_map_name = buff;
     connection.expectInt32();
     m_compressed_data_over_network = connection.expectInt8();

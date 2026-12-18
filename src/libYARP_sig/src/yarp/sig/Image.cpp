@@ -41,9 +41,11 @@ inline bool readFromConnection(Image &dest, ImageNetworkHeader &header, Connecti
     dest.resize(header.width, header.height);
     unsigned char *mem = dest.getRawImage();
     size_t allocatedBytes = dest.getRawImageSize();
-    yAssert(mem != nullptr);
-    //this check is redundant with assertion, I would remove it
-    if (dest.getRawImageSize() != static_cast<size_t>(header.imgSize)) {
+    if (mem == nullptr) {
+        return false;
+    }
+    // the received data must fit exactly in the space allocated for the image
+    if (allocatedBytes != static_cast<size_t>(header.imgSize)) {
         printf("There is a problem reading an image\n");
         printf("incoming: width %zu, height %zu, code %zu, quantum %zu, size %zu\n",
                static_cast<size_t>(header.width),
@@ -53,8 +55,8 @@ inline bool readFromConnection(Image &dest, ImageNetworkHeader &header, Connecti
                static_cast<size_t>(header.imgSize));
         printf("my space: width %zu, height %zu, code %d, quantum %zu, size %zu\n",
             dest.width(), dest.height(), dest.getPixelCode(), dest.getQuantum(), allocatedBytes);
+        return false;
     }
-    yAssert(allocatedBytes == (size_t) header.imgSize);
     bool ok = connection.expectBlock(reinterpret_cast<char*>(mem), allocatedBytes);
     return (!connection.isError() && ok);
 }
@@ -494,6 +496,11 @@ bool Image::read(yarp::os::ConnectionReader& connection) {
     {
         // I maintain the previous logic, although we should probably return false
         return !connection.isError();
+    }
+
+    // a non-positive quantum is invalid (and would cause a division by zero below)
+    if (header.quantum <= 0) {
+        return false;
     }
 
     setPixelCode(header.id);
