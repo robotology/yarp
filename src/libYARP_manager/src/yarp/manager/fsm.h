@@ -7,6 +7,7 @@
 #define YARP_MANAGER_FSM
 
 #include <iostream>
+#include <atomic>
 #include <string>
 #include <typeinfo>
 #include <exception>
@@ -144,9 +145,16 @@ public:
 
 protected:
 
-    /**
-     * Callback onTransition represents the change in the states
-     */
+    void transitionIfCurrent(StateBase* first, StateBase* second, StateBase* target)
+    {
+        semEvent.wait();
+        if (state == first || state == second) {
+            state = target;
+        }
+        semEvent.post();
+    }
+
+    /** Callback onTransition represents the change in the states. */
     virtual void onTransition(StateBase* previous, Event* event, StateBase* current) {}
     virtual void onEventMissed(StateBase* state, Event* event) {}
 
@@ -175,7 +183,7 @@ public: // implementing IEventSink::castEvent()
         it = transitions.find(state);
         if(it==transitions.end())
         {
-            std::cerr<<"No transition is registered from state "<<state->getName()<<std::endl;
+            std::cerr<<"No transition is registered from state "<<currentState()->getName()<<std::endl;
             semEvent.post();
             return;
         }
@@ -186,7 +194,7 @@ public: // implementing IEventSink::castEvent()
         {
             std::cerr<<"No transition is registered for event ";
             std::cerr<<event->getName()<<" ("<<event->getTimeStamp()<<")";
-            std::cerr<<" from state "<<state->getName()<<std::endl;
+            std::cerr<<" from state "<<currentState()->getName()<<std::endl;
             semEvent.post();
             return;
         }
@@ -200,7 +208,7 @@ public: // implementing IEventSink::castEvent()
     }
 
 private:
-    StateBase* state;
+    std::atomic<StateBase*> state;
     MyStateMap transitions;
     yarp::os::Semaphore semEvent;
     double currentTimeStamp;

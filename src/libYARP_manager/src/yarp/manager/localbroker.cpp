@@ -8,6 +8,7 @@
 
 #include <csignal>
 #include <cstring>
+#include <thread>
 
 #define RUN_TIMEOUT             10.0        //seconds
 #define STOP_TIMEOUT            15.0
@@ -24,6 +25,8 @@
     #include <cstdlib>
     #include <sys/types.h>
     #include <sys/stat.h>
+    #include <sys/wait.h>
+    #include <yarp/os/impl/PlatformSignal.h>
     #include <fcntl.h>
     #include <cerrno>
     #include <unistd.h>
@@ -228,20 +231,8 @@ bool LocalBroker::init(const char* szcmd, const char* szparam,
     }
     */
 
-#if defined(_WIN32)
-    // do nothing
     bInitialized = true;
     return true;
-#else
-    /* avoiding zombie */
-    struct sigaction new_action;
-    new_action.sa_handler = SIG_IGN;
-    sigemptyset (&new_action.sa_mask);
-    new_action.sa_flags = 0;
-    sigaction (SIGCHLD, &new_action, nullptr);
-    bInitialized = true;
-    return true;
-#endif
 
 }
 
@@ -260,8 +251,10 @@ bool LocalBroker::start()
     }
 
     strError.clear();
+    newLaunch();
     ID = ExecuteCmd();
     if (!ID) {
+        discardLaunch();
         return false;
     }
 
@@ -282,6 +275,10 @@ bool LocalBroker::stop()
     }
 
     strError.clear();
+    if (!running()) {
+        stopStdout();
+        return true;
+    }
 #if defined(_WIN32)
     stopCmd(ID);
     stopStdout();
@@ -315,13 +312,17 @@ bool LocalBroker::kill()
     }
 
     strError.clear();
+    if (!running()) {
+        stopStdout();
+        return true;
+    }
 
 #if defined(_WIN32)
     killCmd(ID);
     stopStdout();
 #else
     stopStdout();
-    stopCmd(ID);
+    killCmd(ID);
 #endif
 
     double base = SystemClock::nowSystem();
@@ -348,7 +349,8 @@ int LocalBroker::running()
     if (bOnlyConnector) {
         return 0;
     }
-    return (psCmd(ID))?1:0;
+    auto launch = processExit();
+    return (!launch || !launch->hasExited()) && psCmd(ID);
 }
 
 
@@ -731,15 +733,25 @@ int LocalBroker::ExecuteCmd()
     // deleting old environment variable
     FreeEnvironmentStrings(chOldEnv);
 
-    CloseHandle(cmd_process_info.hProcess);
-    CloseHandle(cmd_process_info.hThread);
-
     if (!bSuccess)
     {
         strError = std::string("Can't execute command because ") + lastError2String();
         return 0;
     }
 
+    CloseHandle(cmd_process_info.hThread);
+    std::thread([handle = cmd_process_info.hProcess, launch = processExit()] {
+        const auto result = WaitForSingleObject(handle, INFINITE);
+        if (result == WAIT_OBJECT_0) {
+            DWORD code;
+            if (GetExitCodeProcess(handle, &code)) {
+                launch->notify({ExitStatus::Reason::ExitCode, code, {}});
+            } else {
+                launch->notify();
+            }
+        }
+        CloseHandle(handle);
+    }).detach();
     return cmd_process_info.dwProcessId;
 }
 
@@ -1013,6 +1025,23 @@ int LocalBroker::ExecuteCmd()
 
     if (IS_PARENT_OF(pid_cmd))
     {
+        // The waiter may outlive this broker when an application view closes.
+        // Capture only the child identity and its independent launch record.
+        std::thread([pid_cmd, launch = processExit()] {
+            int status;
+            pid_t result;
+            do {
+                result = waitpid(pid_cmd, &status, 0);
+            } while (result == -1 && errno == EINTR);
+            if (result == pid_cmd && WIFEXITED(status)) {
+                launch->notify({ExitStatus::Reason::ExitCode, WEXITSTATUS(status), {}});
+            } else if (result == pid_cmd && WIFSIGNALED(status)) {
+                const int number = WTERMSIG(status);
+                launch->notify({ExitStatus::Reason::Signal, number, yarp::os::impl::signalName(number)});
+            } else if (result == -1 && errno == ECHILD) {
+                launch->notify();
+            }
+        }).detach();
         close(pipe_child_to_parent[WRITE_TO_PIPE]);
         FILE* in_from_child = fdopen(pipe_child_to_parent[READ_FROM_PIPE],"r");
         int flags=fcntl(pipe_child_to_parent[READ_FROM_PIPE],F_GETFL,0);
@@ -1034,12 +1063,10 @@ int LocalBroker::ExecuteCmd()
         if(retError.size())
         {
             strError = retError;
-            close(pipe_child_to_parent[READ_FROM_PIPE]);
             return 0;
         }
 
         close(pipe_to_stdout[WRITE_TO_PIPE]);
-        close(pipe_child_to_parent[READ_FROM_PIPE]);
         return pid_cmd;
     }
 

@@ -6,6 +6,7 @@
 
 #include <yarp/run/impl/RunProcManager.h>
 #include <yarp/run/impl/RunCheckpoints.h>
+#include <yarp/run/impl/RunEvents.h>
 
 #include <yarp/os/Network.h>
 #include <yarp/os/RpcClient.h>
@@ -27,43 +28,18 @@
     {
         BOOL bRet=TerminateProcess(handle, 0);
 
-        CloseHandle(handle);
         fprintf(stderr, "brutally terminated by TerminateProcess\n");
 
         return bRet?true:false;
     }
     static bool TERMINATE(PID pid);
     #define CLOSE(h) CloseHandle(h)
-    #ifndef __GNUC__
-    static DWORD WINAPI ZombieHunter(__in LPVOID lpParameter)
-    #else
-    static DWORD WINAPI ZombieHunter(LPVOID lpParameter)
-    #endif
+    static VOID CALLBACK processExited(PVOID context, BOOLEAN)
     {
-        YarpRunInfoVector* pProcessVector=(YarpRunInfoVector*)lpParameter;
-
-        while (true)
-        {
-            DWORD nCount=0;
-            HANDLE* aHandlesVector = nullptr;
-            pProcessVector->GetHandles(aHandlesVector, nCount);
-
-            if (nCount)
-            {
-                WaitForMultipleObjects(nCount, aHandlesVector, FALSE, INFINITE);
-                delete [] aHandlesVector;
-            }
-            else
-            {
-                //hZombieHunter = nullptr;
-
-                return 0;
-            }
-        }
-
-        return 0;
+        SetEvent(static_cast<HANDLE>(context));
     }
 #else // LINUX
+    #include <yarp/os/impl/PlatformSignal.h>
     #include <unistd.h>
     #include <fcntl.h>
 
@@ -80,6 +56,71 @@
     }
 #endif // LINUX
 
+#if !defined(_WIN32)
+ZombieHunterThread::~ZombieHunterThread()
+{
+    stop();
+    if (pipe_sync[0] >= 0) { close(pipe_sync[0]); }
+    if (pipe_sync[1] >= 0) { close(pipe_sync[1]); }
+}
+
+bool ZombieHunterThread::threadInit()
+{
+    if (yarp::run::impl::pipe(pipe_sync) != 0) {
+        return false;
+    }
+    return fcntl(pipe_sync[0], F_SETFD, FD_CLOEXEC) != -1 &&
+           fcntl(pipe_sync[1], F_SETFD, FD_CLOEXEC) != -1 &&
+           fcntl(pipe_sync[1], F_SETFL, O_NONBLOCK) != -1;
+}
+
+void ZombieHunterThread::onStop()
+{
+    sigchldHandler();
+}
+
+void ZombieHunterThread::sigchldHandler()
+{
+    const int savedErrno = errno;
+    const char wake = 0;
+    // If the pipe is full, a wakeup is already pending. Never block a signal
+    // handler, and preserve the interrupted code's errno.
+    const auto ignored = write(pipe_sync[1], &wake, 1);
+    YARP_UNUSED(ignored);
+    errno = savedErrno;
+}
+
+void ZombieHunterThread::run()
+{
+    char wake[64];
+    while (!isStopping()) {
+        if (read(pipe_sync[0], wake, sizeof(wake)) <= 0) {
+            if (errno == EINTR) { continue; }
+            break;
+        }
+        while (!isStopping()) {
+            int status = 0;
+            PID pid;
+            {
+                // A child cannot be reaped until its parent has registered all
+                // command/helper PIDs, even if it exits immediately after fork.
+                std::lock_guard<std::mutex> lock(yarp::run::impl::processCreationMutex());
+                pid = yarp::os::impl::waitpid(-1, &status, WNOHANG);
+            }
+            if (pid > 0) {
+                if (WIFEXITED(status) || WIFSIGNALED(status)) {
+                    yarp::run::Run::CleanZombie(pid, status);
+                }
+            } else if (pid < 0 && errno == EINTR) {
+                continue;
+            } else {
+                break;
+            }
+        }
+    }
+}
+#endif
+
 YarpRunProcInfo::YarpRunProcInfo(std::string& alias, std::string& on, PID pidCmd, HANDLE handleCmd, bool hold)
 {
     mAlias=alias;
@@ -88,6 +129,32 @@ YarpRunProcInfo::YarpRunProcInfo(std::string& alias, std::string& on, PID pidCmd
     mCleanCmd=false;
     mHandleCmd=handleCmd;
     mHold=hold;
+}
+
+YarpRunProcInfo::~YarpRunProcInfo()
+{
+#if defined(_WIN32)
+    if (mWaitHandle) {
+        UnregisterWaitEx(mWaitHandle, INVALID_HANDLE_VALUE);
+    }
+    if (mHandleCmd) {
+        CloseHandle(mHandleCmd);
+    }
+#endif
+}
+
+yarp::os::Bottle YarpRunProcInfo::exitEvent(const std::string& reason, std::int64_t status) const
+{
+    using yarp::run::impl::addEventField;
+    using yarp::os::Value;
+    yarp::os::Bottle event;
+    addEventField(event, "event", Value("exited"));
+    addEventField(event, "tag", Value(mAlias));
+    addEventField(event, "launch_id", Value(mLaunchId));
+    addEventField(event, "pid", static_cast<std::int64_t>(mPidCmd));
+    addEventField(event, "reason", Value(reason));
+    addEventField(event, "status", status);
+    return event;
 }
 
 bool YarpRunProcInfo::Signal(int signum)
@@ -155,6 +222,9 @@ bool YarpRunProcInfo::Clean()
 
 YarpRunInfoVector::YarpRunInfoVector()
 {
+#if defined(_WIN32)
+    changed = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+#endif
     m_nProcesses=0;
     m_pStdioMate = nullptr;
     for (auto & i : m_apList)
@@ -165,6 +235,9 @@ YarpRunInfoVector::YarpRunInfoVector()
 
 YarpRunInfoVector::~YarpRunInfoVector()
 {
+#if defined(_WIN32)
+    stopWatching();
+#endif
     WAIT()
 
     for (auto & i : m_apList)
@@ -177,12 +250,7 @@ YarpRunInfoVector::~YarpRunInfoVector()
     }
 
 #if defined(_WIN32)
-    if (hZombieHunter)
-    {
-        HANDLE hkill=hZombieHunter;
-        hZombieHunter = nullptr;
-        TerminateThread(hkill, 0);
-    }
+    CloseHandle(changed);
 #endif
 
     POST()
@@ -200,126 +268,118 @@ bool YarpRunInfoVector::Add(YarpRunProcInfo *process)
     }
 
 #if defined(_WIN32)
-    if (hZombieHunter)
-    {
-        HANDLE hkill=hZombieHunter;
-        hZombieHunter = nullptr;
-        TerminateThread(hkill, 0);
+    if (!RegisterWaitForSingleObject(&process->mWaitHandle, process->mHandleCmd,
+                                     processExited, changed, INFINITE, WT_EXECUTEONLYONCE)) {
+        POST()
+        return false;
     }
 #endif
-
     m_apList[m_nProcesses++]=process;
-
 #if defined(_WIN32)
-    hZombieHunter=CreateThread(0, 0, ZombieHunter, this, 0, 0);
+    if (!watcher.joinable()) {
+        stopping = false;
+        watcher = std::thread([this] { watchProcesses(); });
+    }
+    SetEvent(changed);
 #endif
 
     POST()
     return true;
 }
 
+void YarpRunInfoVector::setExitSink(ExitSink sink)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    exitSink = std::move(sink);
+}
+
 int YarpRunInfoVector::Signal(std::string& alias, int signum)
 {
-    WAIT()
-
-    auto* *aKill=new YarpRunProcInfo*[m_nProcesses];
-    int nKill=0;
-
-    for (int i=0; i<m_nProcesses; ++i)
-    {
-        if (m_apList[i] && m_apList[i]->Match(alias)) // && m_apList[i]->IsActive())
-        {
-            aKill[nKill++]=m_apList[i];
+    std::lock_guard<std::mutex> lock(mutex);
+    int count = 0;
+    for (int i = 0; i < m_nProcesses; ++i) {
+        if (m_apList[i] && m_apList[i]->Match(alias)) {
+            m_apList[i]->Signal(signum);
+            ++count;
         }
     }
-
-    POST()
-
-    for (int k=0; k<nKill; ++k)
-    {
-        fprintf(stderr, "SIGNAL %s (%d)\n", aKill[k]->mAlias.c_str(), aKill[k]->mPidCmd);
-        aKill[k]->Signal(signum);
-    }
-
-    delete [] aKill;
-
-    return nKill;
+    return count;
 }
 
 int YarpRunInfoVector::Killall(int signum)
 {
-    WAIT()
-
-    auto* *aKill=new YarpRunProcInfo*[m_nProcesses];
-    int nKill=0;
-
-    for (int i=0; i<m_nProcesses; ++i)
-    {
-        if (m_apList[i] && m_apList[i]->IsActive())
-        {
-            aKill[nKill++]=m_apList[i];
+    std::lock_guard<std::mutex> lock(mutex);
+    int count = 0;
+    for (int i = 0; i < m_nProcesses; ++i) {
+        if (m_apList[i] && m_apList[i]->IsActive()) {
+            m_apList[i]->Signal(signum);
+            ++count;
         }
     }
-
-    POST()
-
-    for (int k=0; k<nKill; ++k)
-    {
-        fprintf(stderr, "SIGNAL %s (%d)\n", aKill[k]->mAlias.c_str(), aKill[k]->mPidCmd);
-        aKill[k]->Signal(signum);
-    }
-
-    delete [] aKill;
-
-    return nKill;
+    return count;
 }
 
 #if defined(_WIN32)
-void YarpRunInfoVector::GetHandles(HANDLE* &lpHandles, DWORD &nCount)
+void YarpRunInfoVector::stopWatching()
 {
-    WAIT()
+    stopping = true;
+    SetEvent(changed);
+    if (watcher.joinable()) { watcher.join(); }
+}
 
-    if (lpHandles) delete [] lpHandles;
-
-    if (m_nProcesses>0) lpHandles=new HANDLE[m_nProcesses];
-
-    for (int i=0; i<m_nProcesses; ++i) if (m_apList[i])
-    {
-        if (!m_apList[i]->IsActive())
+void YarpRunInfoVector::watchProcesses()
+{
+    while (WaitForSingleObject(changed, INFINITE) == WAIT_OBJECT_0 && !stopping) {
+        std::vector<std::pair<YarpRunProcInfo*, yarp::os::Bottle>> exited;
+        ExitSink sink;
         {
-            fprintf(stderr, "CLEANUP %s (%d)\n", m_apList[i]->mAlias.c_str(), m_apList[i]->mPidCmd);
-            fflush(stderr);
-
-            m_apList[i]->Clean();
-            delete m_apList[i];
-            m_apList[i]=0;
+            std::lock_guard<std::mutex> lock(mutex);
+            sink = exitSink;
+            for (int i = 0; i < m_nProcesses; ++i) {
+                auto* process = m_apList[i];
+                if (process && WaitForSingleObject(process->mHandleCmd, 0) == WAIT_OBJECT_0) {
+                    DWORD status = 0;
+                    const bool known = GetExitCodeProcess(process->mHandleCmd, &status) != 0;
+                    exited.emplace_back(process, process->exitEvent(known ? "exit" : "unknown", status));
+                    m_apList[i] = nullptr;
+                }
+            }
+            Pack();
+        }
+        for (auto& entry : exited) {
+            if (sink) { sink(std::move(entry.second)); }
+            entry.first->Clean();
+            delete entry.first;
         }
     }
-
-    Pack();
-
-    for (int i=0; i<m_nProcesses; ++i)
-    {
-        lpHandles[nCount+i]=m_apList[i]->mHandleCmd;
-    }
-
-    nCount+=m_nProcesses;
-
-    POST()
 }
 
 #else
 
-bool YarpRunInfoVector::CleanZombie(int zombie)
+bool YarpRunInfoVector::CleanZombie(int zombie, int status)
 {
     bool bFound=false;
 
     YarpRunProcInfo *pZombie = nullptr;
+    yarp::os::Bottle event;
+    ExitSink sink;
 
     WAIT()
+    sink = exitSink;
 
     for (int i=0; i<m_nProcesses; ++i)
     {
+        if (m_apList[i] && m_apList[i]->mPidCmd == zombie && sink) {
+            const bool signaled = WIFSIGNALED(status);
+            event = m_apList[i]->exitEvent(signaled ? "signal" : "exit",
+                                          signaled ? WTERMSIG(status) : WEXITSTATUS(status));
+            if (signaled) {
+                const char* name = yarp::os::impl::signalName(WTERMSIG(status));
+                if (*name) {
+                    yarp::run::impl::addEventField(event, "signal_name", yarp::os::Value(name));
+                }
+            }
+        }
         if (m_apList[i] && m_apList[i]->Clean(zombie, pZombie))
         {
             bFound=true;
@@ -334,6 +394,9 @@ bool YarpRunInfoVector::CleanZombie(int zombie)
 
     POST()
 
+    if (event.size() && sink) {
+        sink(std::move(event));
+    }
     if (pZombie)
     {
         pZombie->finalize();
@@ -379,6 +442,7 @@ yarp::os::Bottle YarpRunInfoVector::PS()
             grp.addString(m_apList[i]->mEnv.c_str());
             line.addList() = grp;
 
+            yarp::run::impl::addEventField(line, "launch_id", yarp::os::Value(m_apList[i]->mLaunchId));
             ps.addList() = line;
         }
     }

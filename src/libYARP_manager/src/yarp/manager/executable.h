@@ -91,11 +91,14 @@ public:
     ResourceContainer& getResources() { return resources; }
 
     RSTATE state();
+    void processExited();
+    std::shared_ptr<ProcessExit> currentLaunch() const { return std::atomic_load(&launch); }
+    void setCurrentLaunch(std::shared_ptr<ProcessExit> value) { std::atomic_store(&launch, std::move(value)); }
     BrokerType getBrokerType();
     bool shouldChangeBroker();
     Broker* getBroker() { return broker; }
     void setAndInitializeBroker(Broker* _broker);
-    void removeBroker() { delete broker;}
+    void removeBroker() { setCurrentLaunch({}); delete broker; broker = nullptr; }
 
     MEvent* getEvent() { return event; }
     const char* getCommand() { return strCommand.c_str(); }
@@ -141,6 +144,7 @@ private:
     double originalWaitStart;
     double originalWaitStop;
     bool bWatchDog;
+    std::shared_ptr<ProcessExit> launch;
     Broker* broker;
     MEvent* event;
     Module* themodule;

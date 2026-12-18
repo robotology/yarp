@@ -205,6 +205,7 @@ public:
     void startModule();
     void stopModule();
     void killModule();
+    void processExited();
     void connectAllPorts();
     void disconnectAllPorts();
     void moduleFailed();

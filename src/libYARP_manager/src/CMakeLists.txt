@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
+find_package(Threads REQUIRED)
+
 # FIXME All API should use a YARP_manager_API for __declspec(dllimport/dllexport)
 # For now always build the library as STATIC
 add_library(YARP_manager STATIC)
@@ -25,6 +27,7 @@ set(YARP_manager_HDRS
   yarp/manager/node.h
   yarp/manager/physicresource.h
   yarp/manager/primresource.h
+  yarp/manager/processexit.h
   yarp/manager/resource.h
   yarp/manager/scriptbroker.h
   yarp/manager/singleapploader.h
@@ -42,6 +45,7 @@ set(YARP_manager_HDRS
 
 set(YARP_manager_IMPL_HDRS
   yarp/manager/impl/paramresolver.h
+  yarp/manager/impl/runlistener.h
   yarp/manager/impl/textparser.h
 )
 
@@ -54,6 +58,7 @@ set(YARP_manager_SRCS
   yarp/manager/execstate.cpp
   yarp/manager/executable.cpp
   yarp/manager/graph.cpp
+  yarp/manager/impl/runlistener.cpp
   yarp/manager/impl/paramresolver.cpp
   yarp/manager/kbase.cpp
   yarp/manager/localbroker.cpp
@@ -107,12 +112,14 @@ target_link_libraries(YARP_manager
   PUBLIC
     YARP::YARP_os
   PRIVATE
-    YARP::YARP_sig)
+    YARP::YARP_sig
+    Threads::Threads)
 list(APPEND YARP_manager_PUBLIC_DEPS
   YARP_os
 )
 list(APPEND YARP_manager_PRIVATE_DEPS
   YARP_sig
+  Threads
 )
 
 if(TARGET YARP::YARP_math)

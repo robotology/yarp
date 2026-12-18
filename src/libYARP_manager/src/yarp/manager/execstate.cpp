@@ -171,6 +171,7 @@ bool Ready::timeout(double base, double timeout)
 
 void Ready::startModule()
 {
+    executable->setCurrentLaunch({});
 
     ErrorLogger* logger = ErrorLogger::Instance();
 
@@ -225,7 +226,15 @@ void Ready::startModule()
         yarp::os::SystemClock::delaySystem(executable->getPostExecWait());
     }
     executable->restoreOriginalPostExecWait();
-    if(!executable->getBroker()->start())
+    auto* broker = executable->getBroker();
+    auto previousLaunch = broker->processExit();
+    const bool started = broker->start();
+    auto launch = broker->processExit();
+    // A short-lived child can exit before the broker confirms startup.
+    if (started || launch != previousLaunch) {
+        executable->setCurrentLaunch(launch);
+    }
+    if (!started)
     {
         OSTRINGSTREAM msg;
         msg<<"cannot run "<<executable->getCommand()<<" on "<<executable->getHost();
@@ -290,6 +299,10 @@ void Connecting::connectAllPorts()
         bAborted = false;
         while(!checkNormalPorts())
         {
+            auto launch = executable->getBroker()->processExit();
+            if (launch && launch->hasExited()) {
+                return;
+            }
             yarp::os::SystemClock::delaySystem(1.0);
             if (bAborted) {
                 return;
@@ -624,6 +637,11 @@ ExecMachine::~ExecMachine()
     delete connecting;
     delete dying;
     delete dead;
+}
+
+void ExecMachine::processExited()
+{
+    transitionIfCurrent(connecting, running, dead);
 }
 
 void ExecMachine::refresh()

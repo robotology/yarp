@@ -7,6 +7,7 @@
 #define APPLICATIONVIEWWIDGET_H
 
 #include <QWidget>
+#include <map>
 #include <yarp/manager/manager.h>
 #include <yarp/manager/module.h>
 #include <QTreeWidgetItem>
@@ -83,6 +84,9 @@ public:
     const QStringList& loadErrors() const { return m_loadErrors; }
 
 private:
+    std::map<int, std::shared_ptr<yarp::manager::ProcessExit>> observedLaunches;
+    std::shared_ptr<yarp::manager::ProcessExit> observeCurrentLaunch(int which);
+    void clearExitObservers();
     void collectLoadErrors();
     bool getConRowByID(int id, int *row);
     bool getResRowByID(int id, int *row);
@@ -216,6 +220,7 @@ private slots:
     void onSelfResUnavailable(int which);
     void onSelfStart(int which);
     void onSelfStop(int which);
+    void onProcessExit(int which);
 
     void onRefreshApplication();
     void onModuleSelected(QList<int> ids);
@@ -234,6 +239,7 @@ signals:
     void selfResUnavailable(int);
     void selfStart(int);
     void selfStop(int);
+    void processExit(int);
 
 
 };

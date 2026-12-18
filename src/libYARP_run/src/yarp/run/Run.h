@@ -100,6 +100,7 @@ public:
      * - stdio /SERVERPORT (optional)
      * - geometry WxH+X+Y (optional)
      * - hold (optional)
+     * - launch_id unique identifier echoed in process-exit events (optional)
      * @param keyv is the tag that will identify the running application. It must be unique in the network.
      * @return true=success false=failed.
      */
@@ -203,7 +204,7 @@ YARP_DISABLE_DLL_INTERFACE_WARNING
     static YarpRunInfoVector *mProcessVector;
     static YarpRunInfoVector *mStdioVector;
     static ZombieHunterThread *mBraveZombieHunter;
-    static void CleanZombie(int pid);
+    static void CleanZombie(int pid, int status);
 #define READ_FROM_PIPE 0
 #define WRITE_TO_PIPE  1
 #define REDIRECT_TO(from, to) yarp::run::impl::dup2(to, from)
