@@ -89,11 +89,11 @@ std::string return_getLanguage::toString() const
 bool return_getLanguage::read_result(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'result' (yReturnValue)");
         return false;
     }
     if (!reader.read(result)) {
-        reader.fail();
+        reader.fail("field 'result' is not a valid yReturnValue");
         return false;
     }
     return true;
@@ -112,11 +112,11 @@ bool return_getLanguage::write_result(const yarp::os::idl::WireWriter& writer) c
 bool return_getLanguage::nested_read_result(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'result' (yReturnValue)");
         return false;
     }
     if (!reader.readNested(result)) {
-        reader.fail();
+        reader.fail("field 'result' is not a valid yReturnValue");
         return false;
     }
     return true;
@@ -135,11 +135,11 @@ bool return_getLanguage::nested_write_result(const yarp::os::idl::WireWriter& wr
 bool return_getLanguage::read_language(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'language' (string)");
         return false;
     }
     if (!reader.readString(language)) {
-        reader.fail();
+        reader.fail("field 'language' is not a valid string");
         return false;
     }
     return true;
@@ -158,11 +158,11 @@ bool return_getLanguage::write_language(const yarp::os::idl::WireWriter& writer)
 bool return_getLanguage::nested_read_language(yarp::os::idl::WireReader& reader)
 {
     if (reader.noMore()) {
-        reader.fail();
+        reader.fail("missing field 'language' (string)");
         return false;
     }
     if (!reader.readString(language)) {
-        reader.fail();
+        reader.fail("field 'language' is not a valid string");
         return false;
     }
     return true;
