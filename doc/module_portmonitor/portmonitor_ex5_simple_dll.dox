@@ -68,9 +68,9 @@ the message will be ignored by the portmonitor and it never be delivered to the 
 \subsection simple_dll_sample_h SimpleMonitorObject.h
 
 ~~~{.cpp}
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
-class SimpleMonitorObject : public yarp::os::MonitorObject
+class SimpleMonitorObject : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;
@@ -97,7 +97,7 @@ public:
 
 #include <stdio.h>
 
-YARP_DEFINE_SHARED_SUBCLASS(MonitorObject_there, SimpleMonitorObject, MonitorObject);
+YARP_DEFINE_SHARED_SUBCLASS(MonitorObject_there, SimpleMonitorObject, PortMonitorObject);
 
 
 bool SimpleMonitorObject::create(const yarp::os::Property& options)

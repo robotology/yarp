@@ -8,7 +8,7 @@
 
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Image.h>
 #include <yarp/sig/Vector.h>
 
@@ -16,7 +16,7 @@
   * @ingroup portmonitors_lists
   * \brief `depthimage_to_vector`:  Documentation to be added
   */
-class DepthImageConverterVec : public yarp::os::MonitorObject
+class DepthImageConverterVec : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

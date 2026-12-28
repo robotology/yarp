@@ -18,7 +18,7 @@
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
 #include <yarp/sig/Image.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
 // Ffmpeg imports
 extern "C" {
@@ -30,7 +30,7 @@ extern "C" {
  * @brief `image_compression_ffmpeg`: This portmonitor uses Ffmpeg to compress and decompress video streams with a specified codec.
  *
  */
-class FfmpegMonitorObject : public yarp::os::MonitorObject
+class FfmpegMonitorObject : public yarp::os::PortMonitorObject
 {
     public:
         /**

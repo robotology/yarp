@@ -47,7 +47,6 @@ set(YARP_os_HDRS
   yarp/os/ManagedBytes.h
   yarp/os/MessageStack.h
   yarp/os/ModifyingCarrier.h
-  yarp/os/MonitorObject.h
   yarp/os/MultiNameSpace.h
   yarp/os/Name.h
   yarp/os/NameSpace.h
@@ -78,6 +77,8 @@ set(YARP_os_HDRS
   yarp/os/Port.h
   yarp/os/PortInfo.h
   yarp/os/PortReaderCreator.h
+  yarp/os/PortMonitorObject.h
+  yarp/os/PortMonitorObjectRegistry.h
   yarp/os/PortReader.h
   yarp/os/PortReport.h
   yarp/os/PortWriter.h
@@ -161,7 +162,6 @@ set(YARP_os_SRCS
   yarp/os/Name.cpp
   yarp/os/NameSpace.cpp
   yarp/os/NameStore.cpp
-  yarp/os/MonitorObject.cpp
   yarp/os/NestedContact.cpp
   yarp/os/NetFloat32.cpp
   yarp/os/NetFloat64.cpp
@@ -184,6 +184,8 @@ set(YARP_os_SRCS
   yarp/os/Portable.cpp
   yarp/os/Port.cpp
   yarp/os/PortInfo.cpp
+  yarp/os/PortMonitorObject.cpp
+  yarp/os/PortMonitorObjectRegistry.cpp
   yarp/os/PortReader.cpp
   yarp/os/PortReaderCreator.cpp
   yarp/os/PortReport.cpp

@@ -36,6 +36,12 @@ void plugin_signal_handler(int)
     throw std::exception();
 }
 
+// Plugins linked statically have a .ini file, but no shared library to test
+bool is_static_plugin(const yarp::os::Searchable& options)
+{
+    return options.check("static", Value(false)).asBool();
+}
+
 bool plugin_test(YarpPluginSettings& settings)
 {
     SharedLibraryFactory lib;
@@ -187,6 +193,10 @@ int Companion::cmdPlugin(int argc, char *argv[])
             yCInfo(COMPANION, "  * ini file:       %s", options.find("inifile").toString().c_str());
             options.asList()->pop();
             yCInfo(COMPANION, "  * config:         %s", options.toString().c_str());
+            if (is_static_plugin(options)) {
+                yCInfo(COMPANION, "  * library:        linked statically");
+                continue;
+            }
             YarpPluginSettings settings;
 #ifndef YARP_NO_DEPRECATED // Since YARP 3.4
 YARP_WARNING_PUSH
@@ -211,6 +221,14 @@ YARP_WARNING_POP
         if (argc>=2) {
             settings.setLibraryMethodName(argv[0], argv[1]);
         } else {
+            Bottle lst = selector.getSelectedPlugins();
+            for (size_t i=0; i<lst.size(); i++) {
+                Value& options = lst.get(i);
+                if (options.check("name", Value("untitled")).asString() == arg && is_static_plugin(options)) {
+                    yCInfo(COMPANION, "Yes, this is a YARP plugin, linked statically");
+                    return 0;
+                }
+            }
             settings.setPluginName(argv[0]);
         }
         if (!settings.setSelector(selector)) {

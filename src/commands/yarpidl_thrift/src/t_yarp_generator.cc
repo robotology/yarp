@@ -3848,7 +3848,7 @@ void t_yarp_generator::generate_service(t_service* tservice)
     f_h_ << "#include <yarp/os/Wire.h>\n";
     f_h_ << "#include <yarp/os/idl/WireTypes.h>\n";
     if (monitor_enabled) {
-        f_h_ << "#include <yarp/os/MonitorObject.h>\n";
+        f_h_ << "#include <yarp/os/PortMonitorObject.h>\n";
         f_h_ << "#include <yarp/os/Port.h>\n";
         f_h_ << "#include <yarp/os/Things.h>\n";
     }
@@ -5222,7 +5222,7 @@ void t_yarp_generator::generate_service_monitor(t_service* tservice, std::ostrin
 
     f_h_ << indent_h() << "// Monitor: class declaration\n";
     f_h_ << indent_h() << "class Monitor :\n";
-    f_h_ << indent_initializer_h() << "public yarp::os::MonitorObject\n";
+    f_h_ << indent_initializer_h() << "public yarp::os::PortMonitorObject\n";
     f_h_ << indent_h() << "{\n";
     indent_up_h();
     {

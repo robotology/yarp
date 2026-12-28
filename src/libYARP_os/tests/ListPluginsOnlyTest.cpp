@@ -17,13 +17,6 @@ TEST_CASE("os::ListPluginsOnlyTest", "[yarp::os]")
 
     SECTION("Checking generic plugin methods")
     {
-#ifdef YARP_IS_STATIC
-        //The following code is copied from command: yarp plugin --all
-        YarpPluginSelector selector;
-        selector.scan();
-        Bottle lst = selector.getSelectedPlugins();
-        CHECK(lst.size() == 0);
-#else
         //The following code is copied from command: yarp plugin --all
         YarpPluginSelector selector;
         selector.scan();
@@ -53,7 +46,6 @@ TEST_CASE("os::ListPluginsOnlyTest", "[yarp::os]")
             std::string PluginName = settings.getPluginName();
             std::string WrapperName = settings.getWrapperName();
         }
-#endif
     }
 
     NetworkBase::setLocalMode(false);

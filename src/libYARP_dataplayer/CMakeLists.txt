@@ -3,6 +3,10 @@
 
 project(YARP_dataplayer)
 
+if(NOT YARP_COMPILE_libYARP_dataplayer)
+  return()
+endif()
+
 add_subdirectory(src)
 
 include(YarpInstallBasicPackageFiles)

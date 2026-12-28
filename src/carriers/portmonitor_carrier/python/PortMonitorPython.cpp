@@ -7,7 +7,7 @@
 #include <yarp/os/Log.h>
 #include <yarp/os/LogStream.h>
 
-#include "MonitorPython.h"
+#include "PortMonitorPython.h"
 #include "MonitorLogComponent.h"
 
 #include "swigpythonrun.h"
@@ -17,7 +17,7 @@
 using namespace yarp::os;
 
 namespace {
-YARP_LOG_COMPONENT(PY_PORT_MONITOR, "yarp.portmonitor.MonitorPython")
+YARP_LOG_COMPONENT(PY_PORT_MONITOR, "yarp.portmonitor.PortMonitorPython")
 
 constexpr const char* yarpThingsSwigType = "yarp::os::Things *";
 constexpr const char* yarpPortWriterSwigType = "yarp::os::PortWriter *";
@@ -64,9 +64,9 @@ bool appendPythonPath(const std::string& path)
 
 
 /**
- * Class MonitorPython
+ * Class PortMonitorPython
  */
-MonitorPython::MonitorPython() : bHasAcceptCallback(false),
+PortMonitorPython::PortMonitorPython() : bHasAcceptCallback(false),
                            bHasUpdateCallback(false),
                            bHasUpdateReplyCallback(false),
                            trigger(nullptr)
@@ -81,12 +81,12 @@ MonitorPython::MonitorPython() : bHasAcceptCallback(false),
     }
 }
 
-MonitorPython::~MonitorPython()
+PortMonitorPython::~PortMonitorPython()
 {
     Py_XDECREF(m_lastUpdateResult);
 }
 
-bool MonitorPython::load(const Property &options)
+bool PortMonitorPython::load(const Property &options)
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
 
@@ -129,7 +129,7 @@ bool MonitorPython::load(const Property &options)
     return ensureYarpModuleLoaded();
 }
 
-bool MonitorPython::acceptData(Things &thing)
+bool PortMonitorPython::acceptData(Things &thing)
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -199,7 +199,7 @@ bool MonitorPython::acceptData(Things &thing)
 }
 
 
-yarp::os::Things& MonitorPython::updateData(yarp::os::Things& thing)
+yarp::os::Things& PortMonitorPython::updateData(yarp::os::Things& thing)
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -277,7 +277,7 @@ yarp::os::Things& MonitorPython::updateData(yarp::os::Things& thing)
     return thing;
 }
 
-yarp::os::Things& MonitorPython::updateReply(yarp::os::Things& thing)
+yarp::os::Things& PortMonitorPython::updateReply(yarp::os::Things& thing)
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -323,7 +323,7 @@ yarp::os::Things& MonitorPython::updateReply(yarp::os::Things& thing)
     return thing;
 }
 
-bool MonitorPython::setParams(const yarp::os::Property& params)
+bool PortMonitorPython::setParams(const yarp::os::Property& params)
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -372,7 +372,7 @@ bool MonitorPython::setParams(const yarp::os::Property& params)
     return true;
 }
 
-bool MonitorPython::getParams(yarp::os::Property& params)
+bool PortMonitorPython::getParams(yarp::os::Property& params)
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -431,7 +431,7 @@ bool MonitorPython::getParams(yarp::os::Property& params)
     return true;
 }
 
-bool MonitorPython::peerTrigged()
+bool PortMonitorPython::peerTrigged()
 {
     std::lock_guard<std::recursive_mutex> guard(m_monitor_mutex);
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -448,7 +448,7 @@ bool MonitorPython::peerTrigged()
     return true;
 }
 
-bool MonitorPython::canAccept()
+bool PortMonitorPython::canAccept()
 {
     if (constraint == "") {
         return true;
@@ -522,7 +522,7 @@ bool MonitorPython::canAccept()
 }
 
 
-inline void MonitorPython::searchReplace(std::string& str, const std::string& oldStr, const std::string& newStr)
+inline void PortMonitorPython::searchReplace(std::string& str, const std::string& oldStr, const std::string& newStr)
 {
   size_t pos = 0;
   while((pos = str.find(oldStr, pos)) != std::string::npos)
@@ -532,7 +532,7 @@ inline void MonitorPython::searchReplace(std::string& str, const std::string& ol
   }
 }
 
-inline void MonitorPython::trimString(std::string& str)
+inline void PortMonitorPython::trimString(std::string& str)
 {
   std::string::size_type pos = str.find_last_not_of(' ');
   if(pos != std::string::npos) {
@@ -546,7 +546,7 @@ inline void MonitorPython::trimString(std::string& str)
   }
 }
 
-inline bool MonitorPython::isKeyword(const char* str)
+inline bool PortMonitorPython::isKeyword(const char* str)
 {
     if (!str) {
         return false;
@@ -565,7 +565,7 @@ inline bool MonitorPython::isKeyword(const char* str)
  */
 
 
-bool MonitorPython::loadPythonModule(const std::string& moduleName, PyObject* &pModule)
+bool PortMonitorPython::loadPythonModule(const std::string& moduleName, PyObject* &pModule)
 {
     pModule = nullptr;
     PyGILState_STATE gstate = PyGILState_Ensure();
@@ -602,7 +602,7 @@ bool MonitorPython::loadPythonModule(const std::string& moduleName, PyObject* &p
 }
 
 
-bool MonitorPython::functionWrapper(std::string functionName, PyObject* &pArgs, PyObject* &pValue)
+bool PortMonitorPython::functionWrapper(std::string functionName, PyObject* &pArgs, PyObject* &pValue)
 {
     pValue = nullptr;
     if (!Py_IsInitialized())
@@ -655,7 +655,7 @@ bool MonitorPython::functionWrapper(std::string functionName, PyObject* &pArgs, 
     }
 }
 
-bool MonitorPython::hasPythonFunction(const std::string& functionName)
+bool PortMonitorPython::hasPythonFunction(const std::string& functionName)
 {
     PyObject* pFunc = PyObject_GetAttrString(m_pModule, functionName.c_str());
     if (pFunc == nullptr) {
@@ -675,7 +675,7 @@ bool MonitorPython::hasPythonFunction(const std::string& functionName)
     return isCallable;
 }
 
-bool MonitorPython::ensureYarpModuleLoaded()
+bool PortMonitorPython::ensureYarpModuleLoaded()
 {
     if (!Py_IsInitialized())
     {
@@ -703,7 +703,7 @@ bool MonitorPython::ensureYarpModuleLoaded()
     return true;
 }
 
-bool MonitorPython::classWrapper(PyObject* &pClassInstance, std::string methodName, PyObject* &pClassMethodArgs, PyObject* &pValue)
+bool PortMonitorPython::classWrapper(PyObject* &pClassInstance, std::string methodName, PyObject* &pClassMethodArgs, PyObject* &pValue)
 {
     if (!Py_IsInitialized())
     {

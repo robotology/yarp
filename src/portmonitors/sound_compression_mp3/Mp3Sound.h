@@ -9,7 +9,7 @@
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
 #include <yarp/sig/Sound.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
 /**
   * @ingroup portmonitors_lists
@@ -21,7 +21,7 @@
  *
  * See \ref AudioDoc for additional documentation on YARP audio.
  */
-class Mp3SoundConverter : public yarp::os::MonitorObject
+class Mp3SoundConverter : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

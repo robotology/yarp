@@ -8,7 +8,7 @@
 
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Image.h>
 
 //example usage:
@@ -25,7 +25,7 @@ struct rgbColor
   * @ingroup portmonitors_lists
   * \brief `segmentationimage_to_rgb`:  Documentation to be added
   */
-class SegmentationImageConverter : public yarp::os::MonitorObject
+class SegmentationImageConverter : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

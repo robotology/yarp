@@ -6,7 +6,7 @@
 #ifndef YARP_PORTMONITOR_RPCMONITOR_H
 #define YARP_PORTMONITOR_RPCMONITOR_H
 
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
 #include <yarp/os/Port.h>
 
@@ -17,7 +17,7 @@
   * \brief `rpc_monitor`:  Documentation to be added
   */
 class RpcMonitor :
-        public yarp::os::MonitorObject
+        public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef MONITORPYTHON_H
-#define MONITORPYTHON_H
+#ifndef PORTMONITORPYTHON_H
+#define PORTMONITORPYTHON_H
 
 #include <string>
-#include "MonitorBinding.h"
+#include "PortMonitorBinding.h"
 
 // Avoid linking against python3XX_d.lib in Debug builds on MSVC.
 // Otherwise you need to python debug libs installed, which is not the case for most users.
@@ -25,12 +25,12 @@
 
 #include <mutex>
 
-class MonitorPython : public MonitorBinding
+class PortMonitorPython : public PortMonitorBinding
 {
 
 public:
-    MonitorPython();
-    ~MonitorPython() override;
+    PortMonitorPython();
+    ~PortMonitorPython() override;
 
     bool load(const yarp::os::Property& options) override;
     bool setParams(const yarp::os::Property& params) override;
@@ -48,8 +48,8 @@ public:
         if(!constraint) {
             return false;
         }
-        MonitorPython::constraint = constraint;
-        trimString(MonitorPython::constraint);
+        PortMonitorPython::constraint = constraint;
+        trimString(PortMonitorPython::constraint);
         return true;
     }
 
@@ -89,7 +89,7 @@ private:
     PyObject* m_pModule{nullptr};
 
 public:
-    MonitorTrigger<MonitorPython>* trigger=nullptr;
+    MonitorTrigger<PortMonitorPython>* trigger=nullptr;
 
 private:
     void trimString(std::string& str);
@@ -100,4 +100,4 @@ private:
 };
 
 
-#endif //MONITORPYTHON_H
+#endif //PORTMONITORPYTHON_H

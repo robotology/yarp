@@ -9,7 +9,7 @@
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
 #include <yarp/sig/Image.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
  /**
   * @ingroup portmonitors_lists
@@ -19,7 +19,7 @@
   * yarp connect /src /dest tcp+send.portmonitor+file.bottle_compression_zlib+recv.portmonitor+file.bottle_compression_zlib+type.dll
   * yarp connect /src /dest tcp+send.portmonitor+file.bottle_compression_zlib+recv.portmonitor+file.bottle_compression_zlib+type.dll+debug_compression_info
   */
-class BottleZlibMonitorObject : public yarp::os::MonitorObject
+class BottleZlibMonitorObject : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

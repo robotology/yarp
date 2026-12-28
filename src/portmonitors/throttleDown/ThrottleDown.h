@@ -8,7 +8,7 @@
 
 #include <yarp/os/Property.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
 #include <string>
 #include <vector>
@@ -27,7 +27,7 @@
   * yarp read ... /in
   * yarp connect  /test /in tcp+send.portmonitor+type.dll+file.throttleDown+period_ms.500
   */
-class ThrottleDown : public yarp::os::MonitorObject
+class ThrottleDown : public yarp::os::PortMonitorObject
 {
     double m_last_time = 0;
     double m_period = 1.0;

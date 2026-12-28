@@ -5,6 +5,7 @@
  */
 
 #include <yarp/conf/api.h>
+#include <yarp/os/PortMonitorObjectRegistry.h>
 #include <yarp/os/SharedLibraryClass.h>
 #include <@YARPPLUG_INCLUDE@>
 
@@ -18,8 +19,10 @@
 
 #ifdef YARP_STATIC_PLUGIN
 YARP_PLUGIN_EXPORT void add_owned_@YARPPLUG_NAME@(const char *owner) {
-    //FIXME Allow portmonitor as static plugin
+    yarp::os::PortMonitorObjectRegistry::add("@YARPPLUG_NAME@", []() -> yarp::os::PortMonitorObject* {
+        return new @YARPPLUG_TYPE@;
+    });
 }
 #endif
 
-YARP_DEFINE_SHARED_SUBCLASS(@YARPPLUG_NAME@, @YARPPLUG_TYPE@, yarp::os::MonitorObject)
+YARP_DEFINE_SHARED_SUBCLASS(@YARPPLUG_NAME@, @YARPPLUG_TYPE@, yarp::os::PortMonitorObject)

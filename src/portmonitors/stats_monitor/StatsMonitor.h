@@ -6,7 +6,7 @@
 #ifndef YARP_PORTMONITOR_STATSMONITOR_H
 #define YARP_PORTMONITOR_STATSMONITOR_H
 
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
 #include <yarp/os/Port.h>
 #include <yarp/os/PeriodicThread.h>
@@ -60,7 +60,7 @@ public:
  * /stats_monitor/" + m_destination + m_source + "/stats:o" data from destination back to source (for example in a rpc connection)
  */
 class StatsMonitor :
-        public yarp::os::MonitorObject
+        public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

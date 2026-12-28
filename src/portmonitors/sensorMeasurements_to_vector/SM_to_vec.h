@@ -8,7 +8,7 @@
 
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Vector.h>
 
  /**
@@ -17,7 +17,7 @@
   * example usage:
   * yarp connect /tracking/measures:o /in tcp+recv.portmonitor+type.dll+file.sensorMeasurements_to_vector
   */
-class SensorMeasurements_to_vector : public yarp::os::MonitorObject
+class SensorMeasurements_to_vector : public yarp::os::PortMonitorObject
 {
     yarp::sig::Vector    out;
     yarp::os::Things     th;

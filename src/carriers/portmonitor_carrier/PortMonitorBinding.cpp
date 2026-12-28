@@ -3,17 +3,17 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include "MonitorBinding.h"
-#include "MonitorSharedLib.h"
+#include "PortMonitorBinding.h"
+#include "PortMonitorCpp.h"
 
 #ifdef ENABLED_PORTMONITOR_PYTHON
-   #include "python/MonitorPython.h"
+   #include "python/PortMonitorPython.h"
 #endif
 
 #include "MonitorLogComponent.h"
 
 #ifdef ENABLED_PORTMONITOR_LUA
-    #include "MonitorLua.h"
+    #include "PortMonitorLua.h"
 #endif
 
 #include <string>
@@ -22,17 +22,17 @@
 using namespace yarp::os;
 
 /**
- * Class MonitorBinding
+ * Class PortMonitorBinding
  */
 
-MonitorBinding::~MonitorBinding() = default;
+PortMonitorBinding::~PortMonitorBinding() = default;
 
-MonitorBinding* MonitorBinding::create(const char* script_type)
+PortMonitorBinding* PortMonitorBinding::create(const char* script_type)
 {
     if(std::string(script_type) == "lua")
     {
 #ifdef ENABLED_PORTMONITOR_LUA
-        return new MonitorLua();
+        return new PortMonitorLua();
 #else
         yCError(PORTMONITORCARRIER) << "Cannot load LUA plugin. YARP portmonitor was built without LUA support";
         return nullptr;
@@ -40,12 +40,12 @@ MonitorBinding* MonitorBinding::create(const char* script_type)
     }
     else if(std::string(script_type) == "dll")
     {
-        return new MonitorSharedLib();
+        return new PortMonitorCpp();
     }
     else if(std::string(script_type) == "python")
     {
 #ifdef ENABLED_PORTMONITOR_PYTHON
-        return new MonitorPython();
+        return new PortMonitorPython();
 #else
         yCError(PORTMONITORCARRIER) << "Cannot load PYTHON plugin. YARP portmonitor was built without PYTHON support";
         return nullptr;

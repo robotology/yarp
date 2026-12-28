@@ -513,6 +513,35 @@ yarp_dependent_option(
   "YARP_HAS_TinyXML" OFF
 )
 
+option(YARP_COMPILE_libYARP_companion "Do you want to compile the library YARP_companion?" ON)
+option(YARP_COMPILE_libYARP_name "Do you want to compile the library YARP_name?" ON)
+option(YARP_COMPILE_libYARP_run "Do you want to compile the library YARP_run?" ON)
+option(YARP_COMPILE_libYARP_dataplayer "Do you want to compile the library YARP_dataplayer?" ON)
+yarp_dependent_option(
+  YARP_COMPILE_libYARP_serversql "Do you want to compile the library YARP_serversql?" ON
+  "YARP_COMPILE_libYARP_name" OFF
+)
+yarp_dependent_option(
+  YARP_COMPILE_libYARP_profiler "Do you want to compile the library YARP_profiler?" ON
+  "YARP_COMPILE_libYARP_companion" OFF
+)
+yarp_dependent_option(
+  YARP_COMPILE_libYARP_stats "Do you want to compile the library YARP_stats?" ON
+  "YARP_COMPILE_libYARP_profiler" OFF
+)
+yarp_dependent_option(
+  YARP_COMPILE_libYARP_manager "Do you want to compile the library YARP_manager?" ON
+  "YARP_HAS_TinyXML" OFF
+)
+
+# The test harness runs an embedded name server, therefore the tests cannot be
+# compiled without YARP_serversql. The cached value is not modified, so that the
+# tests are enabled again as soon as the library is available.
+if(YARP_COMPILE_TESTS AND NOT YARP_COMPILE_libYARP_serversql)
+  message(WARNING "YARP_COMPILE_TESTS requires YARP_COMPILE_libYARP_serversql: tests will not be compiled.")
+  set(YARP_COMPILE_TESTS OFF)
+endif()
+
 yarp_dependent_option(
   YARP_COMPILE_GUIS "Do you want to compile GUIs" ON
   "YARP_COMPILE_EXECUTABLES" OFF
@@ -525,7 +554,7 @@ yarp_dependent_option(
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpmanager-console "Do you want to compile YARP Module Manager (console)?" ON
-  "YARP_COMPILE_EXECUTABLES;YARP_HAS_TinyXML" OFF
+  "YARP_COMPILE_EXECUTABLES;YARP_HAS_TinyXML;YARP_COMPILE_libYARP_manager" OFF
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpdatadumper "Do you want to compile yarpdatadumper?" ON
@@ -545,7 +574,7 @@ yarp_dependent_option(
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpmanager "Do you want to compile yarpmanager?" ON
-  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_TinyXML" OFF
+  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_TinyXML;YARP_COMPILE_libYARP_manager;YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
   YARP_COMPILE_yarplogger "Do you want to create yarplogger?" ON
@@ -557,7 +586,7 @@ yarp_dependent_option(
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpdataplayer "Do you want to compile yarpdataplayer?" ON
-  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
+  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_COMPILE_libYARP_dataplayer" OFF
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpmotorgui "Do you want to compile yarpmotorgui?" ON
@@ -585,7 +614,7 @@ yarp_dependent_option(
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpviz "Do you want to compile yarpviz?" ON
-  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_Graphviz;YARP_HAS_QGVCore" OFF
+  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_Graphviz;YARP_HAS_QGVCore;YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpframegrabbergui "Do you want to compile yarpframegrabbergui?" ON
@@ -593,7 +622,7 @@ yarp_dependent_option(
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpconnectionsinfo "Do you want to compile yarpconnectionsinfo?" ON
-  "YARP_COMPILE_EXECUTABLES" OFF
+  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpRobotDescriptionInfo "Do you want to compile yarpRobotDescriptionInfo?" ON
@@ -601,22 +630,15 @@ yarp_dependent_option(
 )
 yarp_dependent_option(
   YARP_COMPILE_RobotTestingFramework_ADDONS "Compile Robot Testing Framework addons." ON
-  "YARP_HAS_RobotTestingFramework" OFF
+  "YARP_HAS_RobotTestingFramework;YARP_COMPILE_libYARP_manager;YARP_COMPILE_libYARP_serversql" OFF
 )
 yarp_dependent_option(
   YARP_COMPILE_yarpllmgui "Do you want to compile yarpllmgui" ON
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 
-set(YARP_COMPILE_libYARP_profiler ON)
-
 ################################################################################
 # Disable some parts if they are not required
-
-set(YARP_COMPILE_libYARP_manager OFF)
-if(YARP_COMPILE_yarpmanager-console OR YARP_COMPILE_yarpmanager OR YARP_COMPILE_RobotTestingFramework_ADDONS)
-  set(YARP_COMPILE_libYARP_manager ON)
-endif()
 
 set(YARP_COMPILE_libYARP_robottestingframework OFF)
 if(YARP_COMPILE_RobotTestingFramework_ADDONS)
@@ -698,6 +720,14 @@ yarp_print_feature(YARP_NO_DEPRECATED 0 "Filter out deprecated declarations from
 yarp_print_feature(YARP_NO_DEPRECATED_WARNINGS 1 "Do not warn when using YARP deprecated declarations")
 
 yarp_print_feature(YARP_COMPILE_libYARP_math 0 "Compile YARP_math library")
+yarp_print_feature(YARP_COMPILE_libYARP_companion 0 "Compile YARP_companion library")
+yarp_print_feature(YARP_COMPILE_libYARP_name 0 "Compile YARP_name library")
+yarp_print_feature(YARP_COMPILE_libYARP_serversql 0 "Compile YARP_serversql library${YARP_COMPILE_libYARP_serversql_disable_reason}")
+yarp_print_feature(YARP_COMPILE_libYARP_run 0 "Compile YARP_run library")
+yarp_print_feature(YARP_COMPILE_libYARP_manager 0 "Compile YARP_manager library${YARP_COMPILE_libYARP_manager_disable_reason}")
+yarp_print_feature(YARP_COMPILE_libYARP_profiler 0 "Compile YARP_profiler library${YARP_COMPILE_libYARP_profiler_disable_reason}")
+yarp_print_feature(YARP_COMPILE_libYARP_stats 0 "Compile YARP_stats library${YARP_COMPILE_libYARP_stats_disable_reason}")
+yarp_print_feature(YARP_COMPILE_libYARP_dataplayer 0 "Compile YARP_dataplayer library")
 
 yarp_print_feature(YARP_COMPILE_EXECUTABLES 0 "Compile executables")
 yarp_print_feature(YARP_COMPILE_yarprobotinterface 1 "Compile yarprobotinterface${YARP_COMPILE_yarprobotinterface_disable_reason}")

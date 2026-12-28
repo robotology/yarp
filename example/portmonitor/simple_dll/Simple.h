@@ -6,9 +6,9 @@
 #ifndef SIMPLE_INC
 #define SIMPLE_INC
 
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
-class SimpleMonitorObject : public yarp::os::MonitorObject
+class SimpleMonitorObject : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options);

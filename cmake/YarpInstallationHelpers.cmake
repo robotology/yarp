@@ -412,12 +412,14 @@ macro(YARP_INSTALL _what)
     unset(_yarp_ini_files)
     foreach(_target ${_YI_TARGETS})
       get_target_property(_type ${_target} TYPE)
+      # Only plugins (both dynamic and static) have .ini files
+      get_target_property(_target_yarp_ini_files ${_target} YARP_INI_FILES)
+      if(_target_yarp_ini_files)
+        list(APPEND _yarp_ini_files ${_target_yarp_ini_files})
+      endif()
       if(NOT "${_type}" STREQUAL "MODULE_LIBRARY")
         list(REMOVE_ITEM _YI_TARGETS ${_target})
         list(APPEND _targets ${_target})
-      else()
-        get_target_property(_target_yarp_ini_files ${_target} YARP_INI_FILES)
-        list(APPEND _yarp_ini_files ${_target_yarp_ini_files})
       endif()
     endforeach()
 
@@ -445,26 +447,26 @@ macro(YARP_INSTALL _what)
 
       # Perform the real installation
       install(${_what} ${_YI_TARGETS} ${_installARGN})
+    endif()
 
-      # Install YARP_INI_FILES
-      if(DEFINED _YI_YARP_INI_DESTINATION AND NOT "${_yarp_ini_files}" STREQUAL "")
-        unset(_component)
-        if(DEFINED _YI_YARP_INI_COMPONENT)
-          set(_component COMPONENT "${_YI_YARP_INI_COMPONENT}")
-        elseif(DEFINED _YI_COMPONENT)
-          set(_component COMPONENT "${_YI_COMPONENT}")
-        endif()
-        string(REGEX REPLACE "^${CMAKE_INSTALL_PREFIX}/" "" _YI_YARP_INI_DESTINATION_RELATIVE ${_YI_YARP_INI_DESTINATION})
-        file(
-          COPY ${_yarp_ini_files}
-          DESTINATION "${CMAKE_BINARY_DIR}/${_YI_YARP_INI_DESTINATION_RELATIVE}"
-        )
-        install(
-          FILES ${_yarp_ini_files}
-          ${_component}
-          DESTINATION ${_YI_YARP_INI_DESTINATION}
-        )
+    # Install YARP_INI_FILES
+    if(DEFINED _YI_YARP_INI_DESTINATION AND NOT "${_yarp_ini_files}" STREQUAL "")
+      unset(_component)
+      if(DEFINED _YI_YARP_INI_COMPONENT)
+        set(_component COMPONENT "${_YI_YARP_INI_COMPONENT}")
+      elseif(DEFINED _YI_COMPONENT)
+        set(_component COMPONENT "${_YI_COMPONENT}")
       endif()
+      string(REGEX REPLACE "^${CMAKE_INSTALL_PREFIX}/" "" _YI_YARP_INI_DESTINATION_RELATIVE ${_YI_YARP_INI_DESTINATION})
+      file(
+        COPY ${_yarp_ini_files}
+        DESTINATION "${CMAKE_BINARY_DIR}/${_YI_YARP_INI_DESTINATION_RELATIVE}"
+      )
+      install(
+        FILES ${_yarp_ini_files}
+        ${_component}
+        DESTINATION ${_YI_YARP_INI_DESTINATION}
+      )
     endif()
   endif()
 

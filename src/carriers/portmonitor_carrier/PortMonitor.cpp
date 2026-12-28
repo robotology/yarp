@@ -235,7 +235,7 @@ bool PortMonitor::configureFromProperty(yarp::os::Property& options)
     // Create the monitor binding objects for each script
     for (size_t i=0; i< scriptstype.size(); i++)
     {
-        MonitorBinding* mon = MonitorBinding::create(scriptstype[i].c_str());
+        PortMonitorBinding* mon = PortMonitorBinding::create(scriptstype[i].c_str());
         if(mon == nullptr)
         {
             //Failed to create monitor

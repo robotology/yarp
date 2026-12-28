@@ -9,7 +9,7 @@
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
 #include <yarp/sig/Image.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
  /**
   * @ingroup portmonitors_lists
@@ -17,7 +17,7 @@
   * Example usage:
   * yarp connect /depthCamera/depthImage:o /view tcp+send.portmonitor+file.depthimage_compression_zlib+recv.portmonitor+file.depthimage_compression_zlib+type.dll
   */
-class DepthImageZlibMonitorObject : public yarp::os::MonitorObject
+class DepthImageZlibMonitorObject : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

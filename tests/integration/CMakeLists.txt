@@ -1,13 +1,17 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-# This test check if the yarp executable is working
-add_test(NAME misc::check_yarp_version COMMAND ${YARP_BINARY_DIR}/bin/yarp --version)
-set_property(TEST misc::check_yarp_version PROPERTY ENVIRONMENT "YARP_DATA_DIRS=${YARP_BINARY_DIR}/share/yarp")
+# If the yarp executable is available (it is not compiled when one of the
+# libraries it requires is disabled)
+if(TARGET yarp)
+  # This test check if the yarp executable is working
+  add_test(NAME misc::check_yarp_version COMMAND ${YARP_BINARY_DIR}/bin/yarp --version)
+  set_property(TEST misc::check_yarp_version PROPERTY ENVIRONMENT "YARP_DATA_DIRS=${YARP_BINARY_DIR}/share/yarp")
 
-# This test check if all the plugins are working correctly (the test will fail if a single plugin cannot be opened)
-add_test(NAME misc::check_yarp_plugin COMMAND ${YARP_BINARY_DIR}/bin/yarp plugin --all)
-set_property(TEST misc::check_yarp_plugin PROPERTY ENVIRONMENT "YARP_DATA_DIRS=${YARP_BINARY_DIR}/share/yarp")
+  # This test check if all the plugins are working correctly (the test will fail if a single plugin cannot be opened)
+  add_test(NAME misc::check_yarp_plugin COMMAND ${YARP_BINARY_DIR}/bin/yarp plugin --all)
+  set_property(TEST misc::check_yarp_plugin PROPERTY ENVIRONMENT "YARP_DATA_DIRS=${YARP_BINARY_DIR}/share/yarp")
+endif()
 
 # Similar to the previous test, but using yarpdev. Only device plugins are checked.
 add_test(NAME misc::check_yarpdev_list COMMAND ${YARP_BINARY_DIR}/bin/yarpdev --list)
@@ -47,6 +51,11 @@ set(SIMPLE_TESTS
   rpc   # Make sure replies get through when port closed immediately
 #  mcast # Test mcast protocol
 )
+
+# The following tests use the yarp executable: skip them if it is not available
+if(NOT TARGET yarp)
+  return()
+endif()
 
 foreach(test ${SIMPLE_TESTS})
   add_test("integration::${test}" ${CMAKE_CURRENT_SOURCE_DIR}/check-${test}.sh)

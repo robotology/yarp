@@ -16,21 +16,21 @@ if (NOT SKIP_portmonitor)
   target_sources(yarp_portmonitor
     PRIVATE
       PortMonitor.h
-      MonitorBinding.h
+      PortMonitorBinding.h
       MonitorEvent.h
       MonitorLogComponent.h
       PortMonitor.cpp
-      MonitorBinding.cpp
+      PortMonitorBinding.cpp
       MonitorLogComponent.cpp
-      dll/MonitorSharedLib.h
-      dll/MonitorSharedLib.cpp
+      dll/PortMonitorCpp.h
+      dll/PortMonitorCpp.cpp
   )
 
   if(YARP_HAS_Lua)
     target_sources(yarp_portmonitor
       PRIVATE
-        lua/MonitorLua.cpp
-        lua/MonitorLua.h
+        lua/PortMonitorLua.cpp
+        lua/PortMonitorLua.h
     )
     if(YARP_HAS_SWIG AND NOT CMAKE_CROSSCOMPILING)
       include(${SWIG_USE_FILE})
@@ -50,8 +50,8 @@ if (NOT SKIP_portmonitor)
   if(YARP_HAS_Python)
     target_sources(yarp_portmonitor
       PRIVATE
-        python/MonitorPython.cpp
-        python/MonitorPython.h
+        python/PortMonitorPython.cpp
+        python/PortMonitorPython.h
     )
     if(YARP_HAS_SWIG AND NOT CMAKE_CROSSCOMPILING)
       include(${SWIG_USE_FILE})

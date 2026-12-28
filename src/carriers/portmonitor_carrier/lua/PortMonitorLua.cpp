@@ -7,16 +7,16 @@
 #include <yarp/os/Log.h>
 #include <yarp/os/LogStream.h>
 #include <lua.hpp>
-#include "MonitorLua.h"
+#include "PortMonitorLua.h"
 #include "MonitorLogComponent.h"
 
 using namespace yarp::os;
 
 
 /**
- * Class MonitorLua
+ * Class PortMonitorLua
  */
-MonitorLua::MonitorLua() : bHasAcceptCallback(false),
+PortMonitorLua::PortMonitorLua() : bHasAcceptCallback(false),
                            bHasUpdateCallback(false),
                            bHasUpdateReplyCallback(false),
                            trigger(nullptr)
@@ -35,7 +35,7 @@ MonitorLua::MonitorLua() : bHasAcceptCallback(false),
     registerExtraFunctions();
 }
 
-MonitorLua::~MonitorLua()
+PortMonitorLua::~PortMonitorLua()
 {
     if(L){
         // stop trigger thread if it is running
@@ -56,7 +56,7 @@ MonitorLua::~MonitorLua()
     }
 }
 
-bool MonitorLua::load(const Property &options)
+bool PortMonitorLua::load(const Property &options)
 {
     yCTrace(PORTMONITORCARRIER);
     if(luaL_loadfile(L, options.find("filename").asString().c_str()))
@@ -140,7 +140,7 @@ bool MonitorLua::load(const Property &options)
     return result;
 }
 
-bool MonitorLua::acceptData(Things &thing)
+bool PortMonitorLua::acceptData(Things &thing)
 {
     luaMutex.lock();
     if(getLocalFunction("accept"))
@@ -178,7 +178,7 @@ bool MonitorLua::acceptData(Things &thing)
 }
 
 
-yarp::os::Things& MonitorLua::updateData(yarp::os::Things& thing)
+yarp::os::Things& PortMonitorLua::updateData(yarp::os::Things& thing)
 {
     luaMutex.lock();
     if(getLocalFunction("update"))
@@ -225,7 +225,7 @@ yarp::os::Things& MonitorLua::updateData(yarp::os::Things& thing)
     return thing;
 }
 
-yarp::os::Things& MonitorLua::updateReply(yarp::os::Things& thing)
+yarp::os::Things& PortMonitorLua::updateReply(yarp::os::Things& thing)
 {
     luaMutex.lock();
     if(getLocalFunction("update_reply"))
@@ -272,7 +272,7 @@ yarp::os::Things& MonitorLua::updateReply(yarp::os::Things& thing)
     return thing;
 }
 
-bool MonitorLua::setParams(const yarp::os::Property& params)
+bool PortMonitorLua::setParams(const yarp::os::Property& params)
 {
     luaMutex.lock();
     if(getLocalFunction("setparam"))
@@ -305,7 +305,7 @@ bool MonitorLua::setParams(const yarp::os::Property& params)
     return true;
 }
 
-bool MonitorLua::getParams(yarp::os::Property& params)
+bool PortMonitorLua::getParams(yarp::os::Property& params)
 {
     luaMutex.lock();
     if(getLocalFunction("getparam"))
@@ -352,7 +352,7 @@ bool MonitorLua::getParams(yarp::os::Property& params)
     return true;
 }
 
-bool MonitorLua::peerTrigged()
+bool PortMonitorLua::peerTrigged()
 {
     luaMutex.lock();
     if(getLocalFunction("trig"))
@@ -374,7 +374,7 @@ bool MonitorLua::peerTrigged()
 }
 
 
-bool MonitorLua::getLocalFunction(const char *name)
+bool PortMonitorLua::getLocalFunction(const char *name)
 {
   lua_pushstring(L, name);
   lua_gettable(L, -2);
@@ -382,23 +382,23 @@ bool MonitorLua::getLocalFunction(const char *name)
 }
 
 
-bool MonitorLua::registerExtraFunctions()
+bool PortMonitorLua::registerExtraFunctions()
 {
 #if LUA_VERSION_NUM > 501
     lua_newtable(L);
-    luaL_setfuncs (L, MonitorLua::portMonitorLib, 0);
+    luaL_setfuncs (L, PortMonitorLua::portMonitorLib, 0);
     lua_pushvalue(L, -1);
     lua_setglobal(L, "PortMonitor");
 #else
     // deprecated
-    //luaL_openlib(L, "PortMonitor", MonitorLua::portMonitorLib, 0);
-    luaL_register(L, "PortMonitor", MonitorLua::portMonitorLib);
+    //luaL_openlib(L, "PortMonitor", PortMonitorLua::portMonitorLib, 0);
+    luaL_register(L, "PortMonitor", PortMonitorLua::portMonitorLib);
 #endif
     return true;
 }
 
 
-bool MonitorLua::canAccept()
+bool PortMonitorLua::canAccept()
 {
     if (constraint == "") {
         return true;
@@ -458,7 +458,7 @@ bool MonitorLua::canAccept()
 }
 
 
-inline void MonitorLua::searchReplace(std::string& str, const std::string& oldStr, const std::string& newStr)
+inline void PortMonitorLua::searchReplace(std::string& str, const std::string& oldStr, const std::string& newStr)
 {
   size_t pos = 0;
   while((pos = str.find(oldStr, pos)) != std::string::npos)
@@ -468,7 +468,7 @@ inline void MonitorLua::searchReplace(std::string& str, const std::string& oldSt
   }
 }
 
-inline void MonitorLua::trimString(std::string& str)
+inline void PortMonitorLua::trimString(std::string& str)
 {
   std::string::size_type pos = str.find_last_not_of(' ');
   if(pos != std::string::npos) {
@@ -482,7 +482,7 @@ inline void MonitorLua::trimString(std::string& str)
   }
 }
 
-inline bool MonitorLua::isKeyword(const char* str)
+inline bool PortMonitorLua::isKeyword(const char* str)
 {
     if (!str) {
         return false;
@@ -500,7 +500,7 @@ inline bool MonitorLua::isKeyword(const char* str)
  * static members
  */
 
-int MonitorLua::setConstraint(lua_State* L)
+int PortMonitorLua::setConstraint(lua_State* L)
 {
     const char *cst = luaL_checkstring(L, 1);
     if(cst)
@@ -512,14 +512,14 @@ int MonitorLua::setConstraint(lua_State* L)
             return 0;
         }
 
-        auto* owner = static_cast<MonitorLua*>(lua_touserdata(L, -1));
+        auto* owner = static_cast<PortMonitorLua*>(lua_touserdata(L, -1));
         yCAssert(PORTMONITORCARRIER, owner);
         owner->setAcceptConstraint(cst);
     }
     return 0;
 }
 
-int MonitorLua::getConstraint(lua_State* L)
+int PortMonitorLua::getConstraint(lua_State* L)
 {
     lua_getglobal(L, "PortMonitor_Owner");
     if(!lua_islightuserdata(L, -1))
@@ -528,14 +528,14 @@ int MonitorLua::getConstraint(lua_State* L)
         return 0;
     }
 
-    auto* owner = static_cast<MonitorLua*>(lua_touserdata(L, -1));
+    auto* owner = static_cast<PortMonitorLua*>(lua_touserdata(L, -1));
     yCAssert(PORTMONITORCARRIER, owner);
     lua_pushstring(L, owner->getAcceptConstraint());
     return 0;
 }
 
 
-int MonitorLua::setEvent(lua_State* L)
+int PortMonitorLua::setEvent(lua_State* L)
 {
     double lifetime = -1.0;
     int n_args =  lua_gettop(L);
@@ -559,7 +559,7 @@ int MonitorLua::setEvent(lua_State* L)
             yCError(PORTMONITORCARRIER, "Cannot get PortMonitor_Owner");
             return 0;
         }
-        auto* owner = static_cast<MonitorLua*>(lua_touserdata(L, -1));
+        auto* owner = static_cast<PortMonitorLua*>(lua_touserdata(L, -1));
         yCAssert(PORTMONITORCARRIER, owner);
         if (owner->isKeyword(event_name)) {
             return 0;
@@ -572,7 +572,7 @@ int MonitorLua::setEvent(lua_State* L)
     return 0;
 }
 
-int MonitorLua::unsetEvent(lua_State* L)
+int PortMonitorLua::unsetEvent(lua_State* L)
 {
     const char *event_name = luaL_checkstring(L, 1);
     if(event_name)
@@ -583,7 +583,7 @@ int MonitorLua::unsetEvent(lua_State* L)
             yCError(PORTMONITORCARRIER, "Cannot get PortMonitor_Owner");
             return 0;
         }
-        auto* owner = static_cast<MonitorLua*>(lua_touserdata(L, -1));
+        auto* owner = static_cast<PortMonitorLua*>(lua_touserdata(L, -1));
         yCAssert(PORTMONITORCARRIER, owner);
         if (owner->isKeyword(event_name)) {
             return 0;
@@ -596,7 +596,7 @@ int MonitorLua::unsetEvent(lua_State* L)
     return 0;
 }
 
-int MonitorLua::setTrigInterval(lua_State* L)
+int PortMonitorLua::setTrigInterval(lua_State* L)
 {
     double period = 0.0;
     int n_args =  lua_gettop(L);
@@ -620,7 +620,7 @@ int MonitorLua::setTrigInterval(lua_State* L)
         return 0;
     }
 
-    auto* owner = static_cast<MonitorLua*>(lua_touserdata(L, -1));
+    auto* owner = static_cast<PortMonitorLua*>(lua_touserdata(L, -1));
     yCAssert(PORTMONITORCARRIER, owner);
 
     // start the trigger thread (MonitorTrigger) if it is not running
@@ -633,14 +633,14 @@ int MonitorLua::setTrigInterval(lua_State* L)
 
 
 #if LUA_VERSION_NUM > 501
-const struct luaL_Reg MonitorLua::portMonitorLib [] = {
+const struct luaL_Reg PortMonitorLua::portMonitorLib [] = {
 #else
-const struct luaL_reg MonitorLua::portMonitorLib [] = {
+const struct luaL_reg PortMonitorLua::portMonitorLib [] = {
 #endif
-    {"setConstraint", MonitorLua::setConstraint},
-    {"getConstraint", MonitorLua::getConstraint},
-    {"setEvent", MonitorLua::setEvent},
-    {"unsetEvent", MonitorLua::unsetEvent},
-    {"setTrigInterval", MonitorLua::setTrigInterval},
+    {"setConstraint", PortMonitorLua::setConstraint},
+    {"getConstraint", PortMonitorLua::getConstraint},
+    {"setEvent", PortMonitorLua::setEvent},
+    {"unsetEvent", PortMonitorLua::unsetEvent},
+    {"setTrigInterval", PortMonitorLua::setTrigInterval},
     {nullptr, nullptr}
 };
