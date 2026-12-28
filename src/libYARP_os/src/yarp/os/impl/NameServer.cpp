@@ -396,11 +396,6 @@ std::string NameServer::cmdHelp(int argc, char* argv[])
     argv++;
 
     std::string result = "Here are some ways to use the name server:\n";
-    //ACE_Vector<std::string> names = dispatcher.getNames();
-    //for (unsigned i=0; i<names.size(); i++) {
-    //const std::string& name = names[i];
-    //result += std::string("   ") + name + " ...\n";
-    //}
     result += std::string("+ help\n");
     result += std::string("+ list\n");
     result += std::string("+ register $portname\n");

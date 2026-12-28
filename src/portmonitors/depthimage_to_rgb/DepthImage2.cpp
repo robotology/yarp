@@ -47,7 +47,7 @@ void getHeatMapColor(float value, unsigned char& r, unsigned char& g, unsigned c
     b = ((color[idx2][2] - color[idx1][2])*fractBetween + color[idx1][2])*255;
 }
 
-bool DepthImageConverter::create(const yarp::os::Property& options)
+bool DepthImageConverterRgb::create(const yarp::os::Property& options)
 {
     min = 0.2;
     max = 10.0;
@@ -55,21 +55,21 @@ bool DepthImageConverter::create(const yarp::os::Property& options)
     return true;
 }
 
-void DepthImageConverter::destroy()
+void DepthImageConverterRgb::destroy()
 {
 }
 
-bool DepthImageConverter::setparam(const yarp::os::Property& params)
-{
-    return false;
-}
-
-bool DepthImageConverter::getparam(yarp::os::Property& params)
+bool DepthImageConverterRgb::setparam(const yarp::os::Property& params)
 {
     return false;
 }
 
-bool DepthImageConverter::accept(yarp::os::Things& thing)
+bool DepthImageConverterRgb::getparam(yarp::os::Property& params)
+{
+    return false;
+}
+
+bool DepthImageConverterRgb::accept(yarp::os::Things& thing)
 {
     auto* img = thing.cast_as<Image>();
     if(img == nullptr)
@@ -90,7 +90,7 @@ bool DepthImageConverter::accept(yarp::os::Things& thing)
     return false;
 }
 
-yarp::os::Things& DepthImageConverter::update(yarp::os::Things& thing)
+yarp::os::Things& DepthImageConverterRgb::update(yarp::os::Things& thing)
 {
     yarp::sig::Image* img = thing.cast_as<Image>();
 

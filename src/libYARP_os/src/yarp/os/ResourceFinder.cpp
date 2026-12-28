@@ -639,21 +639,8 @@ public:
             return true;
         }
 
-        // ACE doesn't seem to help us interpret the results of stat
-        // in a portable fashion.
-
-        // ACE on Ubuntu 9.10 has issues.
-        // Suppressing check for file here since it isn't really needed
-        // and causes a lot of problems.
-        /*
-        YARP_DIR *dir = ACE_OS::opendir(fname);
-        if (dir!=nullptr) {
-            ACE_OS::closedir(dir);
-            dir = nullptr;
-            return true;
-        }
-        return false;
-        */
+        // The directory check is intentionally suppressed: it is not really
+        // needed and it historically caused portability problems.
         return true;
     }
 

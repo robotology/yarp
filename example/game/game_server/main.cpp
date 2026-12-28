@@ -16,6 +16,7 @@
 
 
 #include <stdio.h>
+#include <cstring>
 
 #include "Game.h"
 #include "Player.h"
@@ -116,7 +117,7 @@ public:
         result += msg;
         if (msg[0]!='\0') {
             int ct = 0;
-            for (unsigned int i=0; i<ACE_OS::strlen(msg); i++) {
+            for (unsigned int i=0; i<std::strlen(msg); i++) {
                 if (msg[i] == '(') {
                     ct++;
                 }
@@ -152,8 +153,9 @@ public:
                where.getName().c_str());
     }
 
-    virtual PortReader *create() {
-        return new ClientService(*this);
+    PortReader *create() const override {
+        // The service needs a non-const Replier to broadcast messages
+        return new ClientService(const_cast<ClientFactory&>(*this));
     }
 
     virtual void send(const char *msg) {

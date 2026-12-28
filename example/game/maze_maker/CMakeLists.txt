@@ -5,9 +5,8 @@
 cmake_minimum_required(VERSION 3.19)
 project(maze_maker)
 
-find_package(YARP COMPONENTS os REQUIRED)
+find_package(YARP COMPONENTS os sig REQUIRED)
 
-# using ACE
 add_definitions(-D_REENTRANT)
 
 add_executable(maze_maker)

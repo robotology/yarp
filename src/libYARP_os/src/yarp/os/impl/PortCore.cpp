@@ -36,7 +36,6 @@
 #include <vector>
 
 #ifdef YARP_HAS_ACE
-#    include <ace/INET_Addr.h>
 #    include <ace/Sched_Params.h>
 // In one the ACE headers there is a definition of "main" for WIN32
 #    ifdef main
@@ -1503,28 +1502,6 @@ static bool __pc_rpc(const Contact& c,
     style.carrier = carrier;
     bool ok = Network::write(c, writer, reader, style);
     return ok;
-}
-
-// ACE is sometimes confused by localhost aliases, in a ROS-incompatible
-// way.  This method does a quick sanity check if we are using ROS.
-static bool __tcp_check(const Contact& c)
-{
-#ifdef YARP_HAS_ACE
-    ACE_INET_Addr addr;
-    int result = addr.set(c.getPort(), c.getHost().c_str());
-    if (result != 0) {
-        yCWarning(PORTCORE, "ACE choked on %s:%d\n", c.getHost().c_str(), c.getPort());
-    }
-    result = addr.set(c.getPort(), "127.0.0.1");
-    if (result != 0) {
-        yCWarning(PORTCORE, "ACE choked on 127.0.0.1:%d\n", c.getPort());
-    }
-    result = addr.set(c.getPort(), "127.0.1.1");
-    if (result != 0) {
-        yCWarning(PORTCORE, "ACE choked on 127.0.1.1:%d\n", c.getPort());
-    }
-#endif
-    return true;
 }
 
 bool PortCore::adminBlock(ConnectionReader& reader,

@@ -6,6 +6,8 @@
 
 #include <stdio.h>
 #include <assert.h>
+#include <cstdlib>
+#include <cstring>
 
 #include <mutex>
 #include <yarp/os/Time.h>
@@ -20,12 +22,8 @@
 using namespace yarp::os;
 
 // last minute need for random number...
-#ifndef _REENTRANT
-#define _REENTRANT
-#endif
-#include <ace/OS.h>
 static double ranf () {
-    return double (ACE_OS::rand ()) / double (RAND_MAX);
+    return double (std::rand ()) / double (RAND_MAX);
 }
 
 
@@ -63,7 +61,7 @@ void Game::init() {
 
 void Game::setMaze(const char *fname) {
     Matrix& m = SYS(system_resource).game_matrix;
-    ifstream fin(fname);
+    std::ifstream fin(fname);
     if (!fin.good()) {
         printf("Cannot find maze file %s\n", fname);
         printf("Continuing with blank maze\n");
@@ -75,7 +73,7 @@ void Game::setMaze(const char *fname) {
     while (fin.good() && !fin.eof()) {
         char buf[2000];
         fin.getline(buf,sizeof(buf));
-        for (unsigned int x=0; x<ACE_OS::strlen(buf); x++) {
+        for (unsigned int x=0; x<std::strlen(buf); x++) {
             char ch = buf[x];
             ID v = 0;
             if (ch=='+' || ch=='-' || ch=='|'||ch=='#') { v = 1; }

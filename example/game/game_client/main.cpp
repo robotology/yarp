@@ -11,11 +11,8 @@
 #include <mutex>
 
 #include <yarp/os/all.h>
-#include <yarp/Logger.h>
 using namespace yarp::os;
 using namespace yarp;
-
-#include <ace/OS.h>
 
 #include "simio.h"
 #include "keyboard.h"
@@ -24,8 +21,8 @@ using namespace yarp;
 //#define real_printf printf
 //#define printf cprintf
 
-String pad(const String& src, int len = 70) {
-    String result = src;
+std::string pad(const std::string& src, int len = 70) {
+    std::string result = src;
     int ct = len-src.length();
     for (int i=0; i<ct; i++) {
         result += " ";
@@ -33,8 +30,8 @@ String pad(const String& src, int len = 70) {
     return result;
 }
 
-std::mutex broadcastMutex();
-String broadcast = "";
+std::mutex broadcastMutex;
+std::string broadcast = "";
 
 class BroadcastHandler : public TypedReaderCallback<Bottle> {
 public:
@@ -51,7 +48,7 @@ class UpdateThread : public Thread {
 public:
     Port p;                          // commands to the game (with responses)
     BufferedPort<Bottle> broadcastIn; // messages broadcast from the game
-    String name;
+    std::string name;
     std::mutex mutex;
 
     UpdateThread() : mutex() {
@@ -65,14 +62,14 @@ public:
         broadcastIn.useCallback(handler);
 
         if (name[0]!='.') {
-            name = String("/player/") + name;
+            name = std::string("/player/") + name;
         }
         p.open(name.c_str());
         broadcastIn.open((name + "/broadcast:i").c_str());
 
         printf("Connecting...\n");
 
-        Logger::get().setVerbosity(-1);
+        Network::setVerbosity(-1);
 
         // we'll be sending messages to the game (and getting responses)
         Network::connect(p.getName(),"/game");
@@ -87,12 +84,14 @@ public:
         int yy = 1;
         mutex.lock();
         Bottle send("look");
+        Bottle reply;
+        p.write(send,reply);
         Property prop;
-        p.write(send,prop);
+        prop.fromString(reply.toString());
         gotoxy(0,0);
         Bottle& map = prop.findGroup("look").findGroup("map");
         broadcastMutex.lock();
-        String prep = getPreparation().c_str();
+        std::string prep = getPreparation().c_str();
         if (prep.length()>0) {
             long int t = (long int)Time::now();
             xx = prep.length();
@@ -124,19 +123,19 @@ public:
                                     location.get(1).asInt32(),
                                     location.get(2).asInt32(),
                                     life.asInt32());
-                    cprintf("%s\n", pad(String(buf)).c_str());
+                    cprintf("%s\n", pad(std::string(buf)).c_str());
                 }
             }
         }
         for (int j=players.size(); j<=5; j++) {
-            cprintf("%s\n", pad(String("")).c_str());
+            cprintf("%s\n", pad(std::string("")).c_str());
         }
 
         gotoxy(xx,yy);
         mutex.unlock();
     }
 
-    void apply(const String& str) {
+    void apply(const std::string& str) {
         Bottle send, recv;
         send.fromString(str.c_str());
         mutex.lock();
@@ -184,7 +183,7 @@ void mainloop() {
 
     bool done = false;
     while (!done) {
-        String str = getCommand();
+        std::string str = getCommand();
         if (str!="") {
             if (str=="quit") {
                 done = true;

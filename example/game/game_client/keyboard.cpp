@@ -17,20 +17,20 @@ using namespace yarp;
 #include "simio.h"
 #include "keyboard.h"
 
-static String dir = "right";
-static String msg = "";
+static std::string dir = "right";
+static std::string msg = "";
 static int mode = 0;
-static std::mutex mutex();
+static std::mutex mutex;
 
-String getPreparation() {
+std::string getPreparation() {
     mutex.lock();
-    String result = msg;
+    std::string result = msg;
     mutex.unlock();
     return result;
 }
 
-String getCommand() {
-    String cmd = "";
+std::string getCommand() {
+    std::string cmd = "";
 
     if (mode==-1) {
         while (kbhit()) {

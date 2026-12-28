@@ -42,20 +42,6 @@ void theExecutiveBranch(void* args)
     // just for now -- rather deal with broken pipes through normal procedures
     yarp::os::impl::signal(SIGPIPE, SIG_IGN);
 
-
-    /*
-    sigset_t set;
-    sigemptyset(&set);
-    sigaddset(&set, SIGHUP);
-    sigaddset(&set, SIGINT);
-    sigaddset(&set, SIGQUIT);
-    sigaddset(&set, SIGTERM);
-    sigaddset(&set, SIGUSR1);
-    sigaddset(&set, SIGCHLD);
-    ACE_OS::thr_sigsetmask(SIG_BLOCK, &set, nullptr);
-    fprintf(stderr, "Blocking signals\n");
-    */
-
     auto* thread = (ThreadImpl*)args;
 
     yCDebug(THREADIMPL, "Thread starting up");
