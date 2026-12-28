@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 yarp_prepare_plugin(depthimage_to_rgb
-  TYPE DepthImageConverter
+  TYPE DepthImageConverterRgb
   INCLUDE DepthImage2.h
   CATEGORY portmonitor
   DEPENDS "ENABLE_yarpcar_portmonitor"

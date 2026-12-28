@@ -17,7 +17,7 @@
   * example usage:
   * yarp connect /grabber/depth:o /yarpview/img:i tcp+recv.portmonitor+type.dll+file.depthimage_to_rgb
   */
-class DepthImageConverter : public yarp::os::MonitorObject
+class DepthImageConverterRgb : public yarp::os::MonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;
