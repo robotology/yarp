@@ -14,10 +14,7 @@ if [ ! -e $swig_base ]; then
     mkdir -p $swig_base
 fi
 
-known_swig_versions="\
- 1.3.37 1.3.38 1.3.39 1.3.40\
- 2.0.0 2.0.1 2.0.2 2.0.3 2.0.4 2.0.5 2.0.6 2.0.7 2.0.8 2.0.9 2.0.10 2.0.11 2.0.12\
- 3.0.0 3.0.1 3.0.2 3.0.3 3.0.4 3.0.5 3.0.6 3.0.7 3.0.8"
+known_swig_versions="4.3.0"
 
 if [ -z "$SWIG_VERSIONS" ]; then
     swig_versions="$known_swig_versions"
@@ -32,7 +29,7 @@ if [ "$1" = "" ]; then
     echo "Possible SWIG versions are $swig_versions"
     echo "Possible languages are $SUPPORTED_LANGUAGES"
     echo "To test a specific SWIG version / language combination, call as e.g.:"
-    echo "  ./tests/integration/check-bindings.sh 2.0.11 LUA"
+    echo "  ./tests/integration/check-bindings.sh 4.3.0 LUA"
     echo "or to test many SWIG versions, call as:"
     echo "  ./tests/integration/check-bindings.sh LUA"
     echo "Before anything works you need to compile many SWIG versions:"
@@ -54,7 +51,7 @@ if [ "$1" = "swig" ]; then
         echo $f
         git clean -f -d
         git checkout .
-        git checkout rel-$f
+        git checkout v$f
         ./autogen.sh
         ./configure --prefix=$swig_base/$f
         make clean
@@ -109,7 +106,7 @@ for lang in $SUPPORTED_LANGUAGES; do
         cd swig
         git clean -f -d
         git checkout .
-        git checkout rel-$swig_ver
+        git checkout v$swig_ver
         ./autogen.sh
         ./configure --prefix=$swig_base/$swig_ver
         make clean
@@ -128,7 +125,6 @@ for lang in $SUPPORTED_LANGUAGES; do
     cd $dir
     echo "* In $PWD"
     ok=true
-    YARP_PYTHON_FLAGS="-DCREATE_PYTHON_VERSION=2.7 -DPython_ADDITIONAL_VERSIONS=2.7" # Old swig versions don't work with new python
     lang_var=YARP_${lang}_FLAGS
     lang_flags=${!lang_var}
     echo "Running cmake"
