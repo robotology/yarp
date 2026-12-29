@@ -285,6 +285,7 @@ jobs:
         config:
         - {
             id: '01',
+            expected_tests: 291,
             os: ubuntu-22.04,
             build_type: "Release",
             cc: "gcc",
@@ -295,6 +296,7 @@ jobs:
           }
         - {
             id: '02',
+            expected_tests: 291,
             os: ubuntu-22.04,
             build_type: "Release",
             cc: "clang-17",
@@ -305,6 +307,7 @@ jobs:
           }
         - {
             id: '03',
+            expected_tests: 291,
             description: 'No ACE',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -318,6 +321,7 @@ jobs:
           }
         - {
             id: '04',
+            expected_tests: 291,
             description: 'No ACE',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -331,6 +335,7 @@ jobs:
           }
         - {
             id: '05',
+            expected_tests: 241,
             description: 'No YARP_math (bindings disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -345,6 +350,7 @@ jobs:
           }
         - {
             id: '06',
+            expected_tests: 241,
             description: 'No YARP_math (bindings disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -359,6 +365,7 @@ jobs:
           }
         - {
             id: '07',
+            expected_tests: 0,
             description: 'CLEAN_API (unit tests and bindings disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -372,6 +379,7 @@ jobs:
           }
         - {
             id: '08',
+            expected_tests: 0,
             description: 'CLEAN_API (unit tests and bindings disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -385,6 +393,7 @@ jobs:
           }
         - {
             id: '09',
+            expected_tests: 288,
             description: 'Static',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -396,6 +405,7 @@ jobs:
           }
         - {
             id: '10',
+            expected_tests: 288,
             description: 'Static',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -407,6 +417,7 @@ jobs:
           }
         - {
             id: '11',
+            expected_tests: 276,
             description: 'Static, no ACE (bindings disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -421,6 +432,7 @@ jobs:
           }
         - {
             id: '12',
+            expected_tests: 276,
             description: 'Static, no ACE (bindings disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -435,6 +447,7 @@ jobs:
           }
         - {
             id: '13',
+            expected_tests: 291,
             description: 'No deprecated',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -446,6 +459,7 @@ jobs:
           }
         - {
             id: '14',
+            expected_tests: 291,
             description: 'No deprecated',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -457,6 +471,7 @@ jobs:
           }
         - {
             id: '15',
+            expected_tests: 0,
             description: 'No executables (unit tests disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -469,6 +484,7 @@ jobs:
           }
         - {
             id: '16',
+            expected_tests: 0,
             description: 'No executables (unit tests disabled)',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -481,6 +497,7 @@ jobs:
           }
         - {
             id: '17',
+            expected_tests: 291,
             description: 'Build extern dependencies',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -494,6 +511,7 @@ jobs:
           }
         - {
             id: '18',
+            expected_tests: 291,
             description: 'Build extern dependencies',
             os: ubuntu-22.04,
             build_type: "Release",
@@ -507,6 +525,7 @@ jobs:
           }
         - {
             id: '19',
+            expected_tests: 291,
             os: ubuntu-22.04,
             build_type: "Release",
             cc: "gcc",
@@ -516,6 +535,7 @@ jobs:
           }
         - {
             id: '20',
+            expected_tests: 291,
             os: ubuntu-22.04,
             build_type: "Release",
             cc: "clang-17",
@@ -525,6 +545,7 @@ jobs:
           }
         - {
             id: '21',
+            expected_tests: 242,
             description: 'Valgrind (bindings, failing tests, guis and examples as tests disabled)',
             os: ubuntu-22.04,
             build_type: "Debug",
@@ -550,6 +571,7 @@ jobs:
           }
         - {
             id: '22',
+            expected_tests: 242,
             description: 'Valgrind, No ACE (bindings, failing tests, guis and examples as tests disabled)',
             os: ubuntu-22.04,
             build_type: "Debug",
@@ -577,6 +599,7 @@ jobs:
           }
         - {
             id: '101',
+            expected_tests: 291,
             os: ubuntu-24.04,
             build_type: "Release",
             cc: "gcc",
@@ -590,6 +613,7 @@ jobs:
           }
         - {
             id: '102',
+            expected_tests: 291,
             os: ubuntu-24.04,
             build_type: "Release",
             cc: "clang-18",
@@ -603,6 +627,7 @@ jobs:
           }
         - {
             id: '103',
+            expected_tests: 291,
             description: 'No ACE',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -619,6 +644,7 @@ jobs:
           }
         - {
             id: '104',
+            expected_tests: 291,
             description: 'No ACE',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -635,6 +661,7 @@ jobs:
           }
         - {
             id: '105',
+            expected_tests: 241,
             description: 'No YARP_math (bindings disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -649,6 +676,7 @@ jobs:
           }
         - {
             id: '106',
+            expected_tests: 241,
             description: 'No YARP_math (bindings disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -663,6 +691,7 @@ jobs:
           }
         - {
             id: '107',
+            expected_tests: 0,
             description: 'CLEAN_API (unit tests and bindings disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -676,6 +705,7 @@ jobs:
           }
         - {
             id: '108',
+            expected_tests: 0,
             description: 'CLEAN_API (unit tests and bindings disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -689,6 +719,7 @@ jobs:
           }
         - {
             id: '109',
+            expected_tests: 288,
             description: 'Static',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -703,6 +734,7 @@ jobs:
           }
         - {
             id: '110',
+            expected_tests: 288,
             description: 'Static',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -717,6 +749,7 @@ jobs:
           }
         - {
             id: '111',
+            expected_tests: 276,
             description: 'Static, no ACE (bindings disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -731,6 +764,7 @@ jobs:
           }
         - {
             id: '112',
+            expected_tests: 276,
             description: 'Static, no ACE (bindings disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -745,6 +779,7 @@ jobs:
           }
         - {
             id: '113',
+            expected_tests: 291,
             description: 'No deprecated',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -759,6 +794,7 @@ jobs:
           }
         - {
             id: '114',
+            expected_tests: 291,
             description: 'No deprecated',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -773,6 +809,7 @@ jobs:
           }
         - {
             id: '115',
+            expected_tests: 0,
             description: 'No executables (unit tests disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -788,6 +825,7 @@ jobs:
           }
         - {
             id: '116',
+            expected_tests: 0,
             description: 'No executables (unit tests disabled)',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -803,6 +841,7 @@ jobs:
           }
         - {
             id: '117',
+            expected_tests: 291,
             description: 'Build extern dependencies',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -819,6 +858,7 @@ jobs:
           }
         - {
             id: '118',
+            expected_tests: 291,
             description: 'Build extern dependencies',
             os: ubuntu-24.04,
             build_type: "Release",
@@ -835,6 +875,7 @@ jobs:
           }
         - {
             id: '119',
+            expected_tests: 291,
             os: ubuntu-24.04,
             build_type: "Release",
             cc: "gcc",
@@ -847,6 +888,7 @@ jobs:
           }
         - {
             id: '120',
+            expected_tests: 291,
             os: ubuntu-24.04,
             build_type: "Release",
             cc: "clang-18",
@@ -859,6 +901,7 @@ jobs:
           }
         - {
             id: '121',
+            expected_tests: 242,
             description: 'Valgrind (bindings, failing tests, guis and examples as tests disabled)',
             os: ubuntu-24.04,
             build_type: "Debug",
@@ -884,6 +927,7 @@ jobs:
           }
         - {
             id: '122',
+            expected_tests: 242,
             description: 'Valgrind, No ACE (bindings, failing tests, guis and examples as tests disabled)',
             os: ubuntu-24.04,
             build_type: "Debug",
@@ -911,6 +955,7 @@ jobs:
           }
         - {
             id: '201',
+            expected_tests: 291,
             os: ubuntu-26.04,
             build_type: "Release",
             cc: "gcc",
@@ -924,6 +969,7 @@ jobs:
           }
         - {
             id: '202',
+            expected_tests: 291,
             os: ubuntu-26.04,
             build_type: "Release",
             cc: "clang-21",
@@ -937,6 +983,7 @@ jobs:
           }
         - {
             id: '203',
+            expected_tests: 291,
             description: 'No ACE',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -953,6 +1000,7 @@ jobs:
           }
         - {
             id: '204',
+            expected_tests: 291,
             description: 'No ACE',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -969,6 +1017,7 @@ jobs:
           }
         - {
             id: '205',
+            expected_tests: 241,
             description: 'No YARP_math (bindings disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -983,6 +1032,7 @@ jobs:
           }
         - {
             id: '206',
+            expected_tests: 241,
             description: 'No YARP_math (bindings disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -997,6 +1047,7 @@ jobs:
           }
         - {
             id: '207',
+            expected_tests: 0,
             description: 'CLEAN_API (unit tests and bindings disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1010,6 +1061,7 @@ jobs:
           }
         - {
             id: '208',
+            expected_tests: 0,
             description: 'CLEAN_API (unit tests and bindings disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1023,6 +1075,7 @@ jobs:
           }
         - {
             id: '209',
+            expected_tests: 288,
             description: 'Static',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1037,6 +1090,7 @@ jobs:
           }
         - {
             id: '210',
+            expected_tests: 288,
             description: 'Static',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1051,6 +1105,7 @@ jobs:
           }
         - {
             id: '211',
+            expected_tests: 276,
             description: 'Static, no ACE (bindings disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1065,6 +1120,7 @@ jobs:
           }
         - {
             id: '212',
+            expected_tests: 276,
             description: 'Static, no ACE (bindings disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1079,6 +1135,7 @@ jobs:
           }
         - {
             id: '213',
+            expected_tests: 291,
             description: 'No deprecated',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1093,6 +1150,7 @@ jobs:
           }
         - {
             id: '214',
+            expected_tests: 291,
             description: 'No deprecated',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1107,6 +1165,7 @@ jobs:
           }
         - {
             id: '215',
+            expected_tests: 0,
             description: 'No executables (unit tests disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1122,6 +1181,7 @@ jobs:
           }
         - {
             id: '216',
+            expected_tests: 0,
             description: 'No executables (unit tests disabled)',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1137,6 +1197,7 @@ jobs:
           }
         - {
             id: '217',
+            expected_tests: 291,
             description: 'Build extern dependencies',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1153,6 +1214,7 @@ jobs:
           }
         - {
             id: '218',
+            expected_tests: 291,
             description: 'Build extern dependencies',
             os: ubuntu-26.04,
             build_type: "Release",
@@ -1169,6 +1231,7 @@ jobs:
           }
         - {
             id: '219',
+            expected_tests: 291,
             os: ubuntu-26.04,
             build_type: "Release",
             cc: "gcc",
@@ -1181,6 +1244,7 @@ jobs:
           }
         - {
             id: '220',
+            expected_tests: 291,
             os: ubuntu-26.04,
             build_type: "Release",
             cc: "clang-21",
@@ -1193,6 +1257,7 @@ jobs:
           }
         - {
             id: '221',
+            expected_tests: 242,
             description: 'Valgrind (bindings, failing tests, guis and examples as tests disabled)',
             os: ubuntu-26.04,
             build_type: "Debug",
@@ -1218,6 +1283,7 @@ jobs:
           }
         - {
             id: '222',
+            expected_tests: 242,
             description: 'Valgrind, No ACE (bindings, failing tests, guis and examples as tests disabled)',
             os: ubuntu-26.04,
             build_type: "Debug",
@@ -1245,6 +1311,7 @@ jobs:
           }
         - {
             id: '301',
+            expected_tests: 267,
             os: windows-2025,
             build_type: "Release",
             cc: "cl",
@@ -1258,6 +1325,7 @@ jobs:
           }
         - {
             id: '303',
+            expected_tests: 267,
             os: windows-2025,
             build_type: "Release",
             cc: "cl",
@@ -1269,6 +1337,7 @@ jobs:
           }
         - {
             id: '305',
+            expected_tests: 267,
             os: windows-2022,
             build_type: "Release",
             cc: "cl",
@@ -1282,6 +1351,7 @@ jobs:
           }
         - {
             id: '306',
+            expected_tests: 267,
             os: windows-2022,
             build_type: "Release",
             cc: "cl",
@@ -1293,6 +1363,7 @@ jobs:
           }
         - {
             id: '401',
+            expected_tests: 235,
             os: macos-15,
             build_type: "Release",
             cc: "clang",
@@ -1302,6 +1373,7 @@ jobs:
           }
         - {
             id: '402',
+            expected_tests: 235,
             os: macos-15,
             build_type: "Release",
             cc: "clang",
@@ -1311,6 +1383,7 @@ jobs:
           }
         - {
             id: '403',
+            expected_tests: 235,
             os: macos-26,
             build_type: "Release",
             cc: "clang",
@@ -1320,6 +1393,7 @@ jobs:
           }
         - {
             id: '404',
+            expected_tests: 235,
             os: macos-26,
             build_type: "Release",
             cc: "clang",
@@ -1915,6 +1989,36 @@ jobs:
         )
         if(NOT result EQUAL 0)
           message(FATAL_ERROR "Test step failed")
+        endif()
+
+    - name: Check number of tests
+      shell: cmake -P {0}
+      run: |
+        cmake_minimum_required(VERSION 3.19)
+        include(${{ steps.prepare_environment_script.outputs.environment_script }})
+
+        # NOTE: execute_process_x does not support OUTPUT_VARIABLE
+        execute_process(
+          COMMAND ${CMAKE_CTEST_COMMAND}
+            --build-config ${{ matrix.config.build_type }}
+            -N
+          WORKING_DIRECTORY build
+          RESULT_VARIABLE _result
+          OUTPUT_VARIABLE _output
+        )
+        if(NOT _result EQUAL 0 OR NOT _output MATCHES "Total Tests: ([0-9]+)")
+          message(FATAL_ERROR "Unable to get the number of tests")
+        endif()
+        set(_found "${CMAKE_MATCH_1}")
+        set(_expected "${{ matrix.config.expected_tests }}")
+
+        if("${_expected}" STREQUAL "")
+          message("::warning::[${{ matrix.config.id }}] expected_tests not set, found ${_found}")
+        elseif(NOT _found EQUAL _expected)
+          message("::error::[${{ matrix.config.id }}] expected ${_expected} tests, found ${_found}")
+          message(FATAL_ERROR "Wrong number of tests")
+        else()
+          message(STATUS "Number of tests: ${_found} (as expected)")
         endif()
 
     - name: Status Check
