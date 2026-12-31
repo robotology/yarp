@@ -10,7 +10,7 @@ yarp_prepare_plugin(navigation2D_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_navigation2D_nwc_yarp)
+if(ENABLE_navigation2D_nwc_yarp)
   yarp_add_plugin(yarp_navigation2D_nwc_yarp)
 
   target_sources(yarp_navigation2D_nwc_yarp

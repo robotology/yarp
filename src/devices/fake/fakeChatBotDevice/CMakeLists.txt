@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeChatBotDevice
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeChatBotDevice)
+if(ENABLE_fakeChatBotDevice)
 
     yarp_add_plugin(yarp_fakeChatBotDevice)
 

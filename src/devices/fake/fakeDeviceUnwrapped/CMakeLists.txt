@@ -13,7 +13,7 @@ yarp_prepare_plugin(fakeDeviceUnwrapped
     DEPRECATED_ALIAS=fakeDeviceUnwrappedOld
 )
 
-if(NOT SKIP_fakeDeviceUnwrapped)
+if(ENABLE_fakeDeviceUnwrapped)
   yarp_add_plugin(yarp_fakeDeviceUnwrapped)
 
   target_sources(yarp_fakeDeviceUnwrapped

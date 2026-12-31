@@ -8,7 +8,7 @@ yarp_prepare_plugin(robotDescriptionStorage
   DEFAULT ON
 )
 
-if(NOT SKIP_robotDescriptionStorage)
+if(ENABLE_robotDescriptionStorage)
   yarp_add_plugin(yarp_robotDescriptionStorage)
 
   target_sources(yarp_robotDescriptionStorage

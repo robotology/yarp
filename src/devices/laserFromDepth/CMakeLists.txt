@@ -8,7 +8,7 @@ yarp_prepare_plugin(laserFromDepth
   DEPENDS "TARGET YARP::YARP_math"
 )
 
-if(NOT SKIP_laserFromDepth)
+if(ENABLE_laserFromDepth)
   yarp_add_plugin(yarp_laserFromDepth)
 
   target_sources(yarp_laserFromDepth

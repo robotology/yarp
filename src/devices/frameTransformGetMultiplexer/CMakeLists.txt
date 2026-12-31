@@ -12,7 +12,7 @@ yarp_prepare_plugin(frameTransformGetMultiplexer
   DEFAULT ON
 )
 
-if(NOT SKIP_frameTransformGetMultiplexer)
+if(ENABLE_frameTransformGetMultiplexer)
   yarp_add_plugin(yarp_frameTransformGetMultiplexer)
 
   target_sources(yarp_frameTransformGetMultiplexer

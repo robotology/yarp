@@ -21,7 +21,7 @@ yarp_prepare_plugin(remotecontrolboardremapper
   DEFAULT ON
 )
 
-if(NOT SKIP_controlboardremapper OR NOT SKIP_remotecontrolboardremapper)
+if(ENABLE_controlboardremapper OR ENABLE_remotecontrolboardremapper)
   yarp_add_plugin(yarp_controlboardremapper)
 
   target_sources(yarp_controlboardremapper

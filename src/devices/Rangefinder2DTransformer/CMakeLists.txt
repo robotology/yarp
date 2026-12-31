@@ -10,7 +10,7 @@ yarp_prepare_plugin(rangefinder2DTransformer
   DEFAULT ON
 )
 
-if(NOT SKIP_rangefinder2DTransformer)
+if(ENABLE_rangefinder2DTransformer)
   yarp_add_plugin(yarp_rangefinder2DTransformer)
 
   target_sources(yarp_rangefinder2DTransformer

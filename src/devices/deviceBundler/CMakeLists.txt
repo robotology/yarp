@@ -9,7 +9,7 @@ yarp_prepare_plugin(deviceBundler
   GENERATE_PARSER
 )
 
-if(NOT SKIP_deviceBundler)
+if(ENABLE_deviceBundler)
   yarp_add_plugin(yarp_deviceBundler)
 
   target_sources(yarp_deviceBundler

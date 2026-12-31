@@ -10,7 +10,7 @@ yarp_prepare_plugin(human
     CODE="HUMANITY"
 )
 
-if(NOT SKIP_human)
+if(ENABLE_human)
   yarp_add_plugin(yarp_human)
 
   target_sources(yarp_human

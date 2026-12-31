@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeDevice_nws_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_fakeDevice_nws_yarp)
+if(ENABLE_fakeDevice_nws_yarp)
   yarp_add_plugin(yarp_fakeDevice_nws_yarp)
 
   target_sources(yarp_fakeDevice_nws_yarp

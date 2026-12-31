@@ -10,7 +10,7 @@ yarp_prepare_plugin(shmem
   DEFAULT ON
 )
 
-if(NOT SKIP_shmem)
+if(ENABLE_shmem)
   yarp_add_plugin(yarp_shmem)
 
   target_sources(yarp_shmem

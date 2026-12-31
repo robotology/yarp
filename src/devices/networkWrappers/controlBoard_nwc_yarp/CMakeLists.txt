@@ -12,7 +12,7 @@ yarp_prepare_plugin(controlBoard_nwc_yarp
     DEPRECATED_ALIAS=remote_controlboard
 )
 
-if(NOT SKIP_controlBoard_nwc_yarp)
+if(ENABLE_controlBoard_nwc_yarp)
   yarp_add_plugin(yarp_controlBoard_nwc_yarp)
 
   target_sources(yarp_controlBoard_nwc_yarp

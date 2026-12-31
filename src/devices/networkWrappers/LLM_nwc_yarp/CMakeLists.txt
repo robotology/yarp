@@ -9,7 +9,7 @@ yarp_prepare_plugin(LLM_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_LLM_nwc_yarp)
+if(ENABLE_LLM_nwc_yarp)
   yarp_add_plugin(yarp_LLM_nwc_yarp)
 
   target_sources(yarp_LLM_nwc_yarp

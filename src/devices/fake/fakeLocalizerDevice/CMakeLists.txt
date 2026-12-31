@@ -13,7 +13,7 @@ yarp_prepare_plugin(fakeLocalizer
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeLocalizer)
+if(ENABLE_fakeLocalizer)
   yarp_add_plugin(yarp_fakeLocalizer)
 
   target_sources(yarp_fakeLocalizer

@@ -8,7 +8,7 @@ yarp_prepare_plugin(SerialServoBoard
   INCLUDE "SerialServoBoard.h"
 )
 
-if(NOT SKIP_SerialServoBoard)
+if(ENABLE_SerialServoBoard)
   yarp_add_plugin(yarp_SerialServoBoard)
 
   target_sources(yarp_SerialServoBoard

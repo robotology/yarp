@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeLaser
   GENERATE_PARSER
   DEPENDS "TARGET YARP::YARP_math")
 
-if(NOT SKIP_fakeLaser)
+if(ENABLE_fakeLaser)
   yarp_add_plugin(yarp_fakeLaser)
 
   target_sources(yarp_fakeLaser

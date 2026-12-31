@@ -15,7 +15,7 @@ include(YarpDeprecatedOption)
 yarp_deprecated_option(MPI_DEBUG_MSG) # Since YARP 3.3
 yarp_deprecated_option(YARP_MPI_DEBUG_MSG) # Since YARP 3.4
 
-if(NOT SKIP_mpi)
+if(ENABLE_mpi)
   yarp_add_plugin(yarp_mpi)
 
   target_sources(yarp_mpi
@@ -64,7 +64,7 @@ yarp_prepare_plugin(mpibcast
   DEPENDS "YARP_HAS_MPI"
 )
 
-if(NOT SKIP_mpibcast)
+if(ENABLE_mpibcast)
   yarp_add_plugin(yarp_mpibcast)
 
   target_sources(yarp_mpibcast

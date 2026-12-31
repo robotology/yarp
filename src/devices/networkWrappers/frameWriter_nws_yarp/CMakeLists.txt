@@ -11,7 +11,7 @@ yarp_prepare_plugin(frameWriter_nws_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_frameWriter_nws_yarp)
+if(ENABLE_frameWriter_nws_yarp)
   yarp_add_plugin(yarp_frameWriter_nws_yarp)
 
   target_sources(yarp_frameWriter_nws_yarp

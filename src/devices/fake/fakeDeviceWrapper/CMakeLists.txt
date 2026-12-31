@@ -11,7 +11,7 @@ yarp_prepare_plugin(fakeDeviceWrapper
   INCLUDE FakeDeviceWrapper.h
 )
 
-if(NOT SKIP_fakeDeviceWrapper)
+if(ENABLE_fakeDeviceWrapper)
   yarp_add_plugin(yarp_fakeDeviceWrapper)
 
   target_sources(yarp_fakeDeviceWrapper

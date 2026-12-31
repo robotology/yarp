@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeJointCoupling
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeJointCoupling)
+if(ENABLE_fakeJointCoupling)
   yarp_add_plugin(yarp_fakeJointCoupling)
 
   target_sources(yarp_fakeJointCoupling

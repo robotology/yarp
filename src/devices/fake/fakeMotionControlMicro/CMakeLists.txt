@@ -14,7 +14,7 @@ yarp_prepare_plugin(fakeMotionControlMicro
     WRAPPER=controlBoard_nws_yarp
 )
 
-if(NOT SKIP_fakeMotionControlMicro)
+if(ENABLE_fakeMotionControlMicro)
   yarp_add_plugin(yarp_fakeMotionControlMicro)
 
   target_sources(yarp_fakeMotionControlMicro

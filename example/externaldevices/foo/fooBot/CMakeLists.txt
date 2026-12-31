@@ -13,7 +13,7 @@ yarp_prepare_plugin(foobot
   DEFAULT ON
 )
 
-if(NOT SKIP_foobot)
+if(ENABLE_foobot)
   yarp_add_plugin(foobot)
 
   target_sources(foobot
@@ -26,4 +26,4 @@ if(NOT SKIP_foobot)
       YARP::YARP_os
       YARP::YARP_dev
   )
-endif(NOT SKIP_foobot)
+endif()

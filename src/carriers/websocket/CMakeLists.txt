@@ -10,7 +10,7 @@ yarp_prepare_plugin(
     CODE="GET /?ws"
 )
 
-if(NOT SKIP_websocket)
+if(ENABLE_websocket)
   yarp_add_plugin(yarp_websocket)
 
   set(WebSocket_SOURCES

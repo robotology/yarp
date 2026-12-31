@@ -8,7 +8,7 @@ yarp_prepare_plugin(laserFromExternalPort
   DEPENDS "TARGET YARP::YARP_math"
 )
 
-if(NOT SKIP_laserFromExternalPort)
+if(ENABLE_laserFromExternalPort)
   yarp_add_plugin(yarp_laserFromExternalPort)
 
   target_sources(yarp_laserFromExternalPort

@@ -14,7 +14,7 @@ yarp_prepare_plugin(fakeMotionControl
     WRAPPER=controlBoard_nws_yarp
 )
 
-if(NOT SKIP_fakeMotionControl)
+if(ENABLE_fakeMotionControl)
   yarp_add_plugin(yarp_fakeMotionControl)
 
   target_sources(yarp_fakeMotionControl

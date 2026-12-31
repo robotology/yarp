@@ -12,7 +12,7 @@ yarp_prepare_plugin(fakeSimulatedWorld
   GENERATE_PARSER
 )
 
-if(NOT SKIP_fakeSimulatedWorld)
+if(ENABLE_fakeSimulatedWorld)
   yarp_add_plugin(yarp_fakeSimulatedWorld)
 
   target_sources(yarp_fakeSimulatedWorld

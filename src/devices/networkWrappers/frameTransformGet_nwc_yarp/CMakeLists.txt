@@ -12,7 +12,7 @@ yarp_prepare_plugin(frameTransformGet_nwc_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_frameTransformGet_nwc_yarp)
+if(ENABLE_frameTransformGet_nwc_yarp)
   yarp_add_plugin(yarp_frameTransformGet_nwc_yarp)
 
   target_sources(yarp_frameTransformGet_nwc_yarp

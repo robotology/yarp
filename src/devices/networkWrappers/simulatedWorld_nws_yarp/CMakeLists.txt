@@ -9,7 +9,7 @@ yarp_prepare_plugin(simulatedWorld_nws_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_simulatedWorld_nws_yarp)
+if(ENABLE_simulatedWorld_nws_yarp)
   yarp_add_plugin(yarp_simulatedWorld_nws_yarp)
 
   target_sources(yarp_simulatedWorld_nws_yarp

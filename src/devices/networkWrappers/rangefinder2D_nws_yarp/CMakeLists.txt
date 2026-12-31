@@ -11,7 +11,7 @@ yarp_prepare_plugin(rangefinder2D_nws_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_rangefinder2D_nws_yarp)
+if(ENABLE_rangefinder2D_nws_yarp)
   yarp_add_plugin(yarp_rangefinder2D_nws_yarp)
 
   target_sources(yarp_rangefinder2D_nws_yarp

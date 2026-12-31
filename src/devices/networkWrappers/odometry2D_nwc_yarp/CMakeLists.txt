@@ -10,7 +10,7 @@ yarp_prepare_plugin(odometry2D_nwc_yarp
   GENERATE_PARSER
 )
 
-if(NOT SKIP_odometry2D_nwc_yarp)
+if(ENABLE_odometry2D_nwc_yarp)
   yarp_add_plugin(yarp_odometry2D_nwc_yarp)
 
   target_sources(yarp_odometry2D_nwc_yarp

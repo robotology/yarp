@@ -9,7 +9,7 @@ yarp_prepare_plugin(audioRecorder_nwc_yarp
   DEFAULT ON
 )
 
-if(NOT SKIP_audioRecorder_nwc_yarp)
+if(ENABLE_audioRecorder_nwc_yarp)
   yarp_add_plugin(yarp_audioRecorder_nwc_yarp)
 
   target_sources(yarp_audioRecorder_nwc_yarp

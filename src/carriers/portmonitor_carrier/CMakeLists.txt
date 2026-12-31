@@ -10,7 +10,7 @@ yarp_prepare_plugin(portmonitor
   DEFAULT ON
 )
 
-if (NOT SKIP_portmonitor)
+if(ENABLE_portmonitor)
   yarp_add_plugin(yarp_portmonitor)
 
   target_sources(yarp_portmonitor

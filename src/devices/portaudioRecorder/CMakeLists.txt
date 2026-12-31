@@ -11,7 +11,7 @@ yarp_prepare_plugin(portaudioRecorder
   GENERATE_PARSER
 )
 
-if(NOT SKIP_portaudioRecorder)
+if(ENABLE_portaudioRecorder)
   yarp_add_plugin(yarp_portaudioRecorder)
 
   target_sources(yarp_portaudioRecorder

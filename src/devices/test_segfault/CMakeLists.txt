@@ -13,7 +13,7 @@ yarp_prepare_plugin(test_segfault
   GENERATE_PARSER
 )
 
-if(NOT SKIP_test_segfault)
+if(ENABLE_test_segfault)
   yarp_add_plugin(yarp_test_segfault)
 
   target_sources(yarp_test_segfault
