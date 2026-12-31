@@ -9,7 +9,7 @@ yarp_prepare_plugin(throttleDown
   DEFAULT ON
 )
 
-if(SKIP_ThrottleDown)
+if(SKIP_throttleDown)
   return()
 endif()
 

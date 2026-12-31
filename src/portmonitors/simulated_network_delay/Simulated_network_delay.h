@@ -7,13 +7,13 @@
 #define SIMULATED_NETWORK_DELAY_H
 
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
  /**
   * @ingroup portmonitors_lists
   * \brief `simulated_network_delay`:  Documentation to be added
   */
-class Simulated_network_delay : public yarp::os::MonitorObject
+class Simulated_network_delay : public yarp::os::PortMonitorObject
 {
     double m_delay = 0.0;
 

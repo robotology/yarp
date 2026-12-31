@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026-2026 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarpAudioPlayer)
+if(YARP_COMPILE_EXE_yarpAudioPlayer)
   project(yarpAudioPlayer)
 
   set(yarpAudioPlayer_THRIFT_FILES yarpAudioPlayer.thrift)

@@ -34,13 +34,6 @@ add_subdirectory(libYARP_init)
 if(YARP_COMPILE_EXECUTABLES)
     # thrift idl compiler
     add_subdirectory(commands/yarpidl_thrift)
-    if(NOT CREATE_SHARED_LIBS)
-        include(YarpInstallBasicPackageFiles)
-        yarp_install_basic_package_files(
-          YARP_idl_tools
-          INCLUDE_CONTENT "include(\"\\\${YARP_MODULE_DIR}/YarpIDL.cmake\")"
-        )
-    endif()
 
     # executables
     add_subdirectory(commands)

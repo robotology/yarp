@@ -8,7 +8,7 @@
 
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Image.h>
 
  /**
@@ -17,7 +17,7 @@
   * example usage:
   * yarp connect /grabber/depth:o /yarpview/img:i tcp+recv.portmonitor+type.dll+file.depthimage_to_rgb
   */
-class DepthImageConverterRgb : public yarp::os::MonitorObject
+class DepthImageConverterRgb : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

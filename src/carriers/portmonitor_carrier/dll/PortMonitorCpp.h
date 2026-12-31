@@ -3,24 +3,25 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef MONITOR_SHAREDLIB_INC
-#define MONITOR_SHAREDLIB_INC
+#ifndef PORTMONITORCPP_INC
+#define PORTMONITORCPP_INC
 
-#include "MonitorBinding.h"
+#include "PortMonitorBinding.h"
 
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/os/SharedLibraryClass.h>
 #include <yarp/os/SharedLibrary.h>
 #include <yarp/os/YarpPlugin.h>
 
+#include <memory>
 #include <string>
 
-class MonitorSharedLib : public MonitorBinding
+class PortMonitorCpp : public PortMonitorBinding
 {
 
 public:
-    MonitorSharedLib();
-    ~MonitorSharedLib() override;
+    PortMonitorCpp();
+    ~PortMonitorCpp() override;
 
     bool load(const yarp::os::Property &options) override;
     bool setParams(const yarp::os::Property& params) override;
@@ -37,7 +38,7 @@ public:
         if(!constraint) {
             return false;
         }
-        MonitorSharedLib::constraint = constraint;
+        PortMonitorCpp::constraint = constraint;
         return true;
     }
 
@@ -52,8 +53,10 @@ public:
 private:
     std::string constraint;
     yarp::os::YarpPluginSettings settings;
-    yarp::os::YarpPlugin<yarp::os::MonitorObject> plugin;
-    yarp::os::SharedLibraryClass<yarp::os::MonitorObject> monitor;
+    yarp::os::YarpPlugin<yarp::os::PortMonitorObject> plugin;
+    yarp::os::SharedLibraryClass<yarp::os::PortMonitorObject> sharedMonitor; // from a dynamic plugin
+    std::unique_ptr<yarp::os::PortMonitorObject> staticMonitor;              // from a static plugin
+    yarp::os::PortMonitorObject* monitor{nullptr};                           // the one in use (not owned)
 };
 
-#endif //_MONITOR_SHAREDLIB_INC_
+#endif //PORTMONITORCPP_INC

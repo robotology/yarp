@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2006-2010 RobotCub Consortium
 # SPDX-License-Identifier: BSD-3-Clause
 
+if(NOT YARP_COMPILE_EXE_yarprun)
+  return()
+endif()
+
 add_executable(yarprun)
 target_sources(yarprun
   PRIVATE

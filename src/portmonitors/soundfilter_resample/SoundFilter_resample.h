@@ -7,7 +7,7 @@
 #define SOUNDFILTER_RESAMPLE_H
 
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Sound.h>
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Log.h>
@@ -18,7 +18,7 @@
   * @ingroup portmonitors_lists
   * \brief `soundfilter_resample`:  Documentation to be added
   */
-class SoundFilter_resample : public yarp::os::MonitorObject
+class SoundFilter_resample : public yarp::os::PortMonitorObject
 {
     yarp::os::Things m_th;
     yarp::sig::Sound m_s2;

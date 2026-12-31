@@ -3,6 +3,10 @@
 
 project(YARP_run)
 
+if(NOT YARP_COMPILE_libYARP_run)
+  return()
+endif()
+
 add_subdirectory(src)
 
 include(YarpInstallBasicPackageFiles)

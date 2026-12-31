@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026-2026 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-# BUILD_SHARED_LIBS is required
-if (BUILD_SHARED_LIBS)
+# The test requires YARP_stats
+if (YARP_COMPILE_libYARP_stats)
     include(YarpCatchUtils)
 
     add_executable(harness_pm_bottle_compression_zlib)

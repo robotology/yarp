@@ -23,6 +23,7 @@ target_sources(harness_os PRIVATE
   PeriodicThreadTest.cpp
   PortCoreClientTest.cpp
   PortReaderBufferTest.cpp
+  PortMonitorObjectRegistryTest.cpp
   PortTest.cpp
   PropertyTest.cpp
   QosStyleTest.cpp
@@ -50,8 +51,12 @@ target_link_libraries(harness_os
   PRIVATE
     YARP_harness
     YARP::YARP_os
-    YARP::YARP_companion
 )
+
+if(YARP_COMPILE_libYARP_companion)
+  target_compile_definitions(harness_os PRIVATE WITH_YARP_COMPANION)
+  target_link_libraries(harness_os PRIVATE YARP::YARP_companion)
+endif()
 
 if(YARP_HAS_ACE)
   target_compile_definitions(harness_os PRIVATE YARP_HAS_ACE)

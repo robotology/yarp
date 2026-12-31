@@ -7,7 +7,7 @@
 #define TEST_NUMBERS2_H
 
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/os/Log.h>
 #include <yarp/os/LogComponent.h>
 #include <yarp/os/LogStream.h>
@@ -16,7 +16,7 @@
   * @ingroup portmonitors_lists
   * \brief `test_numbers`:  Documentation to be added
   */
-class Test_numbers2 : public yarp::os::MonitorObject
+class Test_numbers2 : public yarp::os::PortMonitorObject
 {
     yarp::os::Things m_th;
     int m_valueoperation = 0;

@@ -7,11 +7,11 @@
 #define ASCIIIMAGE_H
 
 #include <yarp/os/Bottle.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/os/Things.h>
 
 
-class AsciiImageMonitorObject : public yarp::os::MonitorObject
+class AsciiImageMonitorObject : public yarp::os::PortMonitorObject
 {
 public:
     AsciiImageMonitorObject() = default;

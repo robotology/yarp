@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef MONITORBINDING_INC
-#define MONITORBINDING_INC
+#ifndef PORTMONITORBINDING_INC
+#define PORTMONITORBINDING_INC
 
 #include <yarp/os/ConnectionReader.h>
 #include <yarp/os/Property.h>
@@ -31,11 +31,11 @@ private:
     T* monitor;
 };
 
-class MonitorBinding
+class PortMonitorBinding
 {
 
 public:
-    virtual ~MonitorBinding();
+    virtual ~PortMonitorBinding();
     virtual bool load(const yarp::os::Property& options) = 0;
     virtual bool setParams(const yarp::os::Property& params) = 0;
     virtual bool getParams(yarp::os::Property& params) = 0;
@@ -57,8 +57,8 @@ public:
     /**
      * factory method
      */
-    static MonitorBinding *create(const char* script_type);
+    static PortMonitorBinding *create(const char* script_type);
 
 };
 
-#endif //MONITORBINDING_INC_
+#endif //PORTMONITORBINDING_INC_

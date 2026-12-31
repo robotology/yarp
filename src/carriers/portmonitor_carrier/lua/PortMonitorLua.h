@@ -3,21 +3,21 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef MONITORLUA_INC
-#define MONITORLUA_INC
+#ifndef PORTMONITORLUA_INC
+#define PORTMONITORLUA_INC
 
 #include <string>
 #include <string>
-#include "MonitorBinding.h"
+#include "PortMonitorBinding.h"
 #include "swigluarun.h"
 #include <mutex>
 
-class MonitorLua : public MonitorBinding
+class PortMonitorLua : public PortMonitorBinding
 {
 
 public:
-    MonitorLua();
-    ~MonitorLua() override;
+    PortMonitorLua();
+    ~PortMonitorLua() override;
 
     bool load(const yarp::os::Property& options) override;
     bool setParams(const yarp::os::Property& params) override;
@@ -34,8 +34,8 @@ public:
         if(!constraint) {
             return false;
         }
-        MonitorLua::constraint = constraint;
-        trimString(MonitorLua::constraint);
+        PortMonitorLua::constraint = constraint;
+        trimString(PortMonitorLua::constraint);
         return true;
     }
 
@@ -64,7 +64,7 @@ private:
     std::recursive_mutex luaMutex;
 
 public:
-    MonitorTrigger<MonitorLua>* trigger;
+    MonitorTrigger<PortMonitorLua>* trigger;
 
 private:
     bool getLocalFunction(const char *name);
@@ -89,4 +89,4 @@ private:
 };
 
 
-#endif //_MONITORLUA_INC_
+#endif //_PORTMONITORLUA_INC_

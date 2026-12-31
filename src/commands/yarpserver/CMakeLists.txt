@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2006-2010 RobotCub Consortium
 # SPDX-License-Identifier: BSD-3-Clause
 
+if(NOT YARP_COMPILE_EXE_yarpserver)
+  return()
+endif()
+
 set(yarpserver_SRCS src/main.cpp)
 
 add_executable(yarpserver)

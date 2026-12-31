@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2024-2024 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarpActionsPlayer)
+if(YARP_COMPILE_EXE_yarpActionsPlayer)
   project(yarpActionsPlayer)
 
   set(yarpActionsPlayer_THRIFT_FILES yarpActionsPlayer.thrift)

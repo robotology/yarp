@@ -12,7 +12,7 @@
 #include <yarp/os/NullConnectionReader.h>
 #include <yarp/os/Things.h>
 
-#include "MonitorBinding.h"
+#include "PortMonitorBinding.h"
 #include "MonitorEvent.h"
 
 #include <mutex>
@@ -127,7 +127,7 @@ public:
     void lock() const { mutex.lock(); }
     void unlock() const { mutex.unlock(); }
 
-    MonitorBinding* getBinder()
+    PortMonitorBinding* getBinder()
     {
         if(!bReady) {
             return nullptr;
@@ -152,7 +152,7 @@ private:
     yarp::os::DummyConnector con;
     yarp::os::ConnectionReader* localReader {nullptr};
     yarp::os::Things thing;
-    std::vector<MonitorBinding*> binder;
+    std::vector<PortMonitorBinding*> binder;
     PortMonitorGroup *group {nullptr};
     mutable std::mutex mutex;
 };

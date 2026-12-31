@@ -8,7 +8,7 @@
 
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Image.h>
 #include <yarp/sig/ImageUtils.h>
 
@@ -19,7 +19,7 @@
   * yarp connect /grabber/depth:o /yarpview/img:i tcp+recv.portmonitor+type.dll+file.image_rotation
   * yarp connect /grabber/depth:o /yarpview/img:i tcp+recv.portmonitor+type.dll+file.image_rotation+options_rotate.rotate_ccw
   */
-class ImageRotation : public yarp::os::MonitorObject
+class ImageRotation : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

@@ -9,14 +9,14 @@
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
 #include <yarp/sig/Image.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 
  /**
   * @ingroup portmonitors_lists
   * \brief `ZfpMonitorObject`: Portmonitor plugin for compression and decompression of floating point values using zfp library.
   *
   */
-class ZfpMonitorObject : public yarp::os::MonitorObject
+class ZfpMonitorObject : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

@@ -8,14 +8,14 @@
 
 #include <yarp/os/Bottle.h>
 #include <yarp/os/Things.h>
-#include <yarp/os/MonitorObject.h>
+#include <yarp/os/PortMonitorObject.h>
 #include <yarp/sig/Image.h>
 
  /**
   * @ingroup portmonitors_lists
   * \brief `depthimage_to_mono`:  Documentation to be added
   */
-class DepthImageConverter : public yarp::os::MonitorObject
+class DepthImageConverter : public yarp::os::PortMonitorObject
 {
 public:
     bool create(const yarp::os::Property& options) override;

@@ -342,7 +342,9 @@ DriverCreator* Drivers::Private::load(const std::string& name) {
                 "The program will continue, but please update your configuration.",
                 name.c_str(),
                 canonical.c_str());
-        return load(canonical);
+        // Use find() instead of load(), because the device could be already
+        // registered in the factory (i.e. when it is linked statically)
+        return find(canonical);
     }
 
     auto* result = new StubDriver(name);

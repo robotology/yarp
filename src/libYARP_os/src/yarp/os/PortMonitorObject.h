@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#ifndef YARP_OS_MONITOROBJECT_H
-#define YARP_OS_MONITOROBJECT_H
+#ifndef YARP_OS_PORTMONITOROBJECT_H
+#define YARP_OS_PORTMONITOROBJECT_H
 
 
 #include <yarp/os/api.h>
@@ -16,10 +16,10 @@ class Things;
 
 namespace yarp::os {
 
-class YARP_os_API MonitorObject
+class YARP_os_API PortMonitorObject
 {
 public:
-    virtual ~MonitorObject();
+    virtual ~PortMonitorObject();
 
     /**
      * This will be called when the dll is properly loaded by the portmonitor carrier
@@ -92,4 +92,4 @@ public:
 
 } // namespace yarp::os
 
-#endif // YARP_OS_MONITOROBJECT_H
+#endif // YARP_OS_PORTMONITOROBJECT_H

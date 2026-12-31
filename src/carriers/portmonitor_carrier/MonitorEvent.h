@@ -12,12 +12,12 @@
 #include <vector>
 
 
-class MonitorBinding;
+class PortMonitorBinding;
 
 class MonitorEvent
 {
 public:
-    MonitorEvent(const char* _name, MonitorBinding* _owner, double lf=-1.0) :
+    MonitorEvent(const char* _name, PortMonitorBinding* _owner, double lf=-1.0) :
             owner(_owner),
             name(_name ? _name : ""),
             lifetime(lf),  // default: infinite life time
@@ -25,7 +25,7 @@ public:
     {
     }
 
-    MonitorBinding* owner;          // event's owner
+    PortMonitorBinding* owner;          // event's owner
     std::string name;     // event's symbolic name
     double lifetime;                // event's life time in second. negative value means infinite life time.
     double create_time;             // event's creation or updating time
@@ -42,7 +42,7 @@ public:
     typedef vector_type::iterator iterator;
     typedef vector_type::const_iterator const_iterator;
 
-    void setEvent(const char* name, MonitorBinding* owner, double lifetime=-1.0)
+    void setEvent(const char* name, PortMonitorBinding* owner, double lifetime=-1.0)
     {
         // if event already exists just update the create_time and lifetime
         MonitorEventRecord::iterator itr = findEvent(name, owner);
@@ -55,7 +55,7 @@ public:
         events.push_back(MonitorEvent(name, owner, lifetime));
     }
 
-    void unsetEvent(const char* name, MonitorBinding* owner)
+    void unsetEvent(const char* name, PortMonitorBinding* owner)
     {
         MonitorEventRecord::iterator itr = findEvent(name, owner);
         if(itr == events.end()) {
@@ -104,7 +104,7 @@ private:
     MonitorEventRecord(MonitorEventRecord const &) = delete;
     void operator=(MonitorEventRecord const &) = delete;
 
-    MonitorEventRecord::iterator findEvent(const char* name, MonitorBinding* owner)
+    MonitorEventRecord::iterator findEvent(const char* name, PortMonitorBinding* owner)
     {
         MonitorEventRecord::iterator itr;
         for(itr=events.begin(); itr<events.end(); itr++) {

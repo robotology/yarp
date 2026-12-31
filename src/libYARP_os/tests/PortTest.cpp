@@ -25,7 +25,9 @@
 #include <yarp/os/Log.h>
 #include <yarp/os/SystemInfo.h>
 
-#include <yarp/companion/impl/Companion.h>
+#if defined(WITH_YARP_COMPANION)
+#  include <yarp/companion/impl/Companion.h>
+#endif
 
 #include <mutex>
 #include <condition_variable>
@@ -1585,6 +1587,7 @@ TEST_CASE("os::PortTest", "[yarp::os]")
         CHECK_FALSE(ok); // send failed correctly
     }
 
+#if defined(WITH_YARP_COMPANION)
     SECTION("check yarp ... /write works")
     {
         WriteReader writer;
@@ -1594,6 +1597,7 @@ TEST_CASE("os::PortTest", "[yarp::os]")
         yarp::companion::impl::Companion::getInstance().cmdRead(argc, const_cast<char**>(argv));
         writer.finish();
     }
+#endif
 
     SECTION("check behavior on missing slash")
     {

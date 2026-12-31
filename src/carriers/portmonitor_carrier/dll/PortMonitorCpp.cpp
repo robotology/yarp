@@ -5,9 +5,10 @@
 
 #include <yarp/os/Network.h>
 #include <yarp/os/Log.h>
+#include <yarp/os/PortMonitorObjectRegistry.h>
 #include <yarp/os/YarpPlugin.h>
 
-#include "MonitorSharedLib.h"
+#include "PortMonitorCpp.h"
 
 
 using namespace yarp::os;
@@ -21,26 +22,37 @@ class MonitorSelector : public YarpPluginSelector {
 };
 
 /**
- * Class MonitorSharedLib
+ * Class PortMonitorCpp
  */
-MonitorSharedLib::MonitorSharedLib()
+PortMonitorCpp::PortMonitorCpp()
 {
 }
 
-MonitorSharedLib::~MonitorSharedLib()
+PortMonitorCpp::~PortMonitorCpp()
 {
-    if (monitor.isValid()) {
+    if (monitor != nullptr) {
         monitor->destroy();
+        monitor = nullptr;
     }
-    monitor.close();
+    staticMonitor.reset();
+    sharedMonitor.close();
 }
 
-bool MonitorSharedLib::load(const yarp::os::Property& options)
+bool PortMonitorCpp::load(const yarp::os::Property& options)
 {
+    const std::string name = options.find("filename").asString();
+
+    // Portmonitors linked statically do not require any library to be loaded
+    staticMonitor = PortMonitorObjectRegistry::create(name);
+    if (staticMonitor) {
+        monitor = staticMonitor.get();
+        return monitor->create(options);
+    }
+
     MonitorSelector selector;
     selector.scan();
 
-    settings.setPluginName(options.find("filename").asString());
+    settings.setPluginName(name);
     if (!settings.setSelector(selector)) {
         return false;
     }
@@ -49,10 +61,11 @@ bool MonitorSharedLib::load(const yarp::os::Property& options)
         return false;
     }
 
-    monitor.open(*plugin.getFactory());
-    if (!monitor.isValid()) {
+    sharedMonitor.open(*plugin.getFactory());
+    if (!sharedMonitor.isValid()) {
         return false;
     }
+    monitor = &sharedMonitor.getContent();
 
     settings.setLibraryMethodName(plugin.getFactory()->getName(),
                                   settings.getMethodName());
@@ -62,40 +75,40 @@ bool MonitorSharedLib::load(const yarp::os::Property& options)
     return monitor->create(options);
 }
 
-bool MonitorSharedLib::setParams(const Property &params)
+bool PortMonitorCpp::setParams(const Property &params)
 {
     return monitor->setparam(params);
 }
 
-bool MonitorSharedLib::getParams(yarp::os::Property& params)
+bool PortMonitorCpp::getParams(yarp::os::Property& params)
 {
     return monitor->getparam(params);
 }
 
-bool MonitorSharedLib::acceptData(yarp::os::Things& thing)
+bool PortMonitorCpp::acceptData(yarp::os::Things& thing)
 {
     return monitor->accept(thing);
 }
 
 
-yarp::os::Things& MonitorSharedLib::updateData(Things &thing)
+yarp::os::Things& PortMonitorCpp::updateData(Things &thing)
 {
     return monitor->update(thing);
 }
 
-yarp::os::Things& MonitorSharedLib::updateReply(Things &thing)
+yarp::os::Things& PortMonitorCpp::updateReply(Things &thing)
 {
     return monitor->updateReply(thing);
 }
 
 
-bool MonitorSharedLib::peerTrigged()
+bool PortMonitorCpp::peerTrigged()
 {
     monitor->trig();
     return true;
 }
 
-bool MonitorSharedLib::canAccept()
+bool PortMonitorCpp::canAccept()
 {
     if (constraint == "") {
         return true;

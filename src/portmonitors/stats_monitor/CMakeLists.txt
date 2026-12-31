@@ -5,7 +5,7 @@ yarp_prepare_plugin(stats_monitor
   TYPE StatsMonitor
   INCLUDE StatsMonitor.h
   CATEGORY portmonitor
-  DEPENDS "ENABLE_yarpcar_portmonitor"
+  DEPENDS "ENABLE_yarpcar_portmonitor;YARP_COMPILE_libYARP_stats"
   DEFAULT ON
 )
 

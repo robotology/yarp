@@ -3,6 +3,10 @@
 
 project(YARP_serversql)
 
+if(NOT YARP_COMPILE_libYARP_serversql)
+  return()
+endif()
+
 add_subdirectory(src)
 
 include(YarpInstallBasicPackageFiles)

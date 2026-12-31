@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-#if(YARP_COMPILE_yarpconnectionsstats)
+if(YARP_COMPILE_EXE_yarpconnectionsstats)
 
   add_executable(yarpconnectionsstats)
 
@@ -49,4 +49,4 @@
 
   set_property(TARGET yarpconnectionsstats PROPERTY FOLDER "Command Line Tools")
 
-#endif()
+endif()
