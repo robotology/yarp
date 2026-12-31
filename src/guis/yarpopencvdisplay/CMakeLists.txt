@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2024 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarpopencvdisplay)
+if(YARP_COMPILE_GUI_yarpopencvdisplay)
 
   include(YarpMacOSUtilities)
   add_executable(yarpopencvdisplay)

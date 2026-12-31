@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarplaserscannergui)
+if(YARP_COMPILE_GUI_yarplaserscannergui)
 
   include(YarpMacOSUtilities)
   add_executable(yarplaserscannergui)

@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
+if(NOT YARP_COMPILE_EXE_yarpidl_thrift)
+  return()
+endif()
+
 set(yarpidl_thrift_SRCS
   "${THRIFT_ROOT}/compiler/cpp/src/thrift/version.h"
   "${THRIFT_ROOT}/compiler/cpp/src/thrift/common.cc"
@@ -137,6 +141,14 @@ install(
   EXPORT YARP_idl_tools
   COMPONENT YARP_idl_tools
   DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+
+# Generate the YARP_idl_tools package, used by external projects to generate code
+# from .thrift files (i.e. find_package(YARP COMPONENTS idl_tools))
+include(YarpInstallBasicPackageFiles)
+yarp_install_basic_package_files(
+  YARP_idl_tools
+  INCLUDE_CONTENT "include(\"\\\${YARP_MODULE_DIR}/YarpIDL.cmake\")"
 )
 
 set_property(TARGET yarpidl_thrift PROPERTY FOLDER "Command Line Tools")

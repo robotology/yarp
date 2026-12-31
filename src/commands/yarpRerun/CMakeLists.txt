@@ -9,6 +9,8 @@ if(NOT DEFINED CMAKE_MINIMUM_REQUIRED_VERSION)
   find_package(YARP REQUIRED)
 
   include(GNUInstallDirs)
+elseif(NOT YARP_COMPILE_EXE_yarpRerun)
+  return()
 endif()
 
 find_package(rerun_sdk QUIET)

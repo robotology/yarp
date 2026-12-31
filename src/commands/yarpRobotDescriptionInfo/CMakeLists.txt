@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2025 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarpRobotDescriptionInfo)
+if(YARP_COMPILE_EXE_yarpRobotDescriptionInfo)
 
   add_executable(yarpRobotDescriptionInfo)
 

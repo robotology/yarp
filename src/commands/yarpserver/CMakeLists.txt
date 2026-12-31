@@ -2,8 +2,7 @@
 # SPDX-FileCopyrightText: 2006-2010 RobotCub Consortium
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(NOT YARP_COMPILE_libYARP_serversql)
-  message(STATUS "yarpserver executable will not be compiled: it requires YARP_serversql")
+if(NOT YARP_COMPILE_EXE_yarpserver)
   return()
 endif()
 

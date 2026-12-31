@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2006-2010 RobotCub Consortium
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarpdatadumper)
+if(YARP_COMPILE_EXE_yarpdatadumper)
   add_executable(yarpdatadumper)
 
   set(yarpdatadumper_SRCS

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarprobotinterface)
+if(YARP_COMPILE_EXE_yarprobotinterface)
   add_executable(yarprobotinterface)
 
   set(yarprobotinterface_SRCS

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2023-2023 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(YARP_COMPILE_yarpllmgui)
+if(YARP_COMPILE_GUI_yarpllmgui)
   include(YarpUseQt5)
   include(YarpMacOSUtilities)
 

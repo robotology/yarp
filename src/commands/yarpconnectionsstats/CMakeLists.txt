@@ -1,12 +1,7 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(NOT YARP_COMPILE_libYARP_stats)
-  message(STATUS "yarpconnectionsstats executable will not be compiled: it requires YARP_stats")
-  return()
-endif()
-
-#if(YARP_COMPILE_yarpconnectionsstats)
+if(YARP_COMPILE_EXE_yarpconnectionsstats)
 
   add_executable(yarpconnectionsstats)
 
@@ -54,4 +49,4 @@ endif()
 
   set_property(TARGET yarpconnectionsstats PROPERTY FOLDER "Command Line Tools")
 
-#endif()
+endif()

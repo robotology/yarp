@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2024-2024 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
+if(NOT YARP_COMPILE_EXE_yarpDeviceParamParserGenerator)
+  return()
+endif()
+
 add_executable(yarpDeviceParamParserGenerator)
 target_sources(yarpDeviceParamParserGenerator
   PRIVATE

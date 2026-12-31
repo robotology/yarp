@@ -2,8 +2,7 @@
 # SPDX-FileCopyrightText: 2006-2010 RobotCub Consortium
 # SPDX-License-Identifier: BSD-3-Clause
 
-if(NOT YARP_COMPILE_libYARP_run)
-  message(STATUS "yarprun executable will not be compiled: it requires YARP_run")
+if(NOT YARP_COMPILE_EXE_yarprun)
   return()
 endif()
 

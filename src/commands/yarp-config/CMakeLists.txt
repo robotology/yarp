@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2006-2021 Istituto Italiano di Tecnologia (IIT)
 # SPDX-License-Identifier: BSD-3-Clause
 
+if(NOT YARP_COMPILE_EXE_yarp-config)
+  return()
+endif()
 
 set(yarp_config_SRCS
   yarpconfig.cpp
