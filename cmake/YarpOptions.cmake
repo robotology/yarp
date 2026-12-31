@@ -114,35 +114,58 @@ endif()
 
 
 #########################################################################
-# Embedded profile.
+# Build profile.
 #
-# YARP_EMBEDDED changes only the *default* value of the other options, in order
-# to build a minimal runtime (YARP_conf, YARP_os, YARP_init, YARP_sig, YARP_dev).
-# Each component can still be enabled explicitly, for example:
-#   -DYARP_EMBEDDED=ON -DYARP_USE_JPEG=ON -DENABLE_yarpcar_mjpeg=ON
+# YARP_PROFILE changes only the *default* value of the other options:
+#  * Standard: the usual YARP build.
+#  * Embedded: minimal runtime (YARP_conf, YARP_os, YARP_init, YARP_sig, YARP_dev).
+# Each component can still be enabled or disabled explicitly, for example:
+#   -DYARP_PROFILE=Embedded -DYARP_USE_JPEG=ON -DENABLE_yarpcar_mjpeg=ON
+#
+# In order to add a new profile, add its name to _yarp_profiles, and set the
+# default values below. The value of YARP_PROFILE is not case sensitive.
 
-option(YARP_EMBEDDED "Build a minimal YARP runtime for embedded targets (changes the default value of the other options)" OFF)
+set(_yarp_profiles Standard Embedded)
+set(YARP_PROFILE "Standard" CACHE STRING "Build profile (changes the default value of the other options), options are: ${_yarp_profiles}.")
+set_property(CACHE YARP_PROFILE PROPERTY STRINGS ${_yarp_profiles})
 
-if(YARP_EMBEDDED)
+# Restore the official spelling of the profile (for example EMBEDDED -> Embedded)
+string(TOLOWER "${YARP_PROFILE}" _yarp_profile_lower)
+foreach(_profile IN LISTS _yarp_profiles)
+  string(TOLOWER "${_profile}" _profile_lower)
+  if("${_yarp_profile_lower}" STREQUAL "${_profile_lower}")
+    set_property(CACHE YARP_PROFILE PROPERTY VALUE "${_profile}")
+  endif()
+endforeach()
+
+if(NOT "${YARP_PROFILE}" IN_LIST _yarp_profiles)
+  string(REPLACE ";" ", " _yarp_profiles_str "${_yarp_profiles}")
+  message(FATAL_ERROR "Invalid YARP_PROFILE: \"${YARP_PROFILE}\". Valid values are: ${_yarp_profiles_str}.")
+endif()
+
+if(YARP_PROFILE STREQUAL "Embedded")
   set(_yarp_default_shared OFF)
   set(_yarp_default_compile OFF)
-  # All the plugins are disabled by default (see yarp_prepare_plugin).
+  # The external packages are searched only if requested by the user
+  set(_yarp_default_use OFF)
+  # All the plugins are disabled by default (see yarp_prepare_plugin)
   set(YARP_PLUGINS_DISABLED_BY_DEFAULT ON)
 else()
   set(_yarp_default_shared ON)
   set(_yarp_default_compile ON)
+  set(_yarp_default_use ON)
   set(YARP_PLUGINS_DISABLED_BY_DEFAULT OFF)
 endif()
 
 # The default values are not applied to the options already in the cache
-if(DEFINED _YARP_EMBEDDED_LAST)
-  if((YARP_EMBEDDED AND NOT _YARP_EMBEDDED_LAST) OR (NOT YARP_EMBEDDED AND _YARP_EMBEDDED_LAST))
-    message(WARNING "YARP_EMBEDDED was changed in an existing build directory: the options already in the cache keep their value. Use an empty build directory to get the default values of the new profile.")
-  endif()
-elseif(YARP_EMBEDDED AND DEFINED CACHE{YARP_COMPILE_libYARP_name})
-  message(WARNING "YARP_EMBEDDED was enabled in an existing build directory: the options already in the cache keep their value. Use an empty build directory to get the default values of the embedded profile.")
+if(NOT DEFINED _YARP_PROFILE_LAST AND DEFINED CACHE{YARP_COMPILE_libYARP_name})
+  # Build directory configured before YARP_PROFILE was introduced
+  set(_YARP_PROFILE_LAST "Standard")
 endif()
-set(_YARP_EMBEDDED_LAST ${YARP_EMBEDDED} CACHE INTERNAL "Value of YARP_EMBEDDED in the previous CMake run")
+if(DEFINED _YARP_PROFILE_LAST AND NOT YARP_PROFILE STREQUAL _YARP_PROFILE_LAST)
+  message(WARNING "YARP_PROFILE was changed from \"${_YARP_PROFILE_LAST}\" to \"${YARP_PROFILE}\" in an existing build directory: the options already in the cache keep their value. Use an empty build directory to get the default values of the new profile.")
+endif()
+set(_YARP_PROFILE_LAST "${YARP_PROFILE}" CACHE INTERNAL "Value of YARP_PROFILE in the previous CMake run")
 
 
 #########################################################################

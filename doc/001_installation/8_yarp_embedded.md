@@ -1,15 +1,21 @@
 Building YARP for embedded targets                              {#yarp_embedded}
 ==================================
 
-The `YARP_EMBEDDED` CMake option configures a minimal YARP runtime:
+The `YARP_PROFILE` CMake option selects the default value of the other options. In
+`cmake-gui` and `ccmake` it can be chosen from a list:
+
+* `Standard` (default): the usual YARP build.
+* `Embedded`: minimal YARP runtime, each other component must be requested.
+
+The name of the profile is not case sensitive.
 
 ~~~{.sh}
-cmake -S yarp -B build-embedded -DYARP_EMBEDDED=ON
+cmake -S yarp -B build-embedded -DYARP_PROFILE=Embedded
 ~~~
 
-The option changes only the *default* value of the other options:
+These are the default values of the `Embedded` profile:
 
-| Component                                                | Default with `YARP_EMBEDDED=ON`          |
+| Component                                                | Default with `YARP_PROFILE=Embedded`     |
 |----------------------------------------------------------|------------------------------------------|
 | `YARP_conf`, `YARP_os`, `YARP_init`, `YARP_sig`, `YARP_dev` | always built                          |
 | External packages (`YARP_USE_<package>`)                 | `OFF`, and not searched                  |
@@ -31,7 +37,7 @@ Each component can be enabled explicitly. For example, to add the `mjpeg` carrie
 and the network wrapper server of a camera:
 
 ~~~{.sh}
-cmake -S yarp -B build-embedded -DYARP_EMBEDDED=ON \
+cmake -S yarp -B build-embedded -DYARP_PROFILE=Embedded \
       -DYARP_USE_JPEG=ON \
       -DENABLE_yarpcar_mjpeg=ON \
       -DENABLE_yarpmod_frameGrabber_nws_yarp=ON
@@ -47,7 +53,7 @@ are required by an enabled library (for example `YARP_COMPILE_libYARP_robotinter
 or `YARP_COMPILE_libYARP_serversql`).
 
 \remark CMake does not apply the new default values to the options that are already
-in the cache: use an empty build directory when changing `YARP_EMBEDDED`.
+in the cache: use an empty build directory when changing `YARP_PROFILE`.
 
 The name server is not part of this profile: the target connects to a `yarpserver`
 running on another machine.

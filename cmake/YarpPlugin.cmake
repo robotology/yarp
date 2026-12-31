@@ -311,7 +311,7 @@ macro(YARP_PREPARE_PLUGIN _plugin_name)
     set(_plugin_fullname "${_plugin_name}")
   endif()
 
-  # Ignore the default value of the plugin, see YARP_EMBEDDED
+  # Ignore the default value of the plugin, see YARP_PROFILE
   if(YARP_PLUGINS_DISABLED_BY_DEFAULT AND NOT _YPP_INTERNAL)
     set(_YPP_DEFAULT OFF)
   endif()

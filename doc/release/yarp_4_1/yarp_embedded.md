@@ -3,10 +3,10 @@ yarp_embedded {#yarp_4_1}
 
 ### Build system
 
-* Added the `YARP_EMBEDDED` option (default `OFF`), that builds a minimal runtime
-  for embedded targets. It only changes the default value of the other options,
-  therefore each component can still be enabled from the command line.
-  See \ref yarp_embedded.
+* Added the `YARP_PROFILE` option, that selects the default value of the other
+  options. The available profiles are `Standard` (default) and `Embedded`, that
+  builds a minimal runtime for embedded targets. Each component can still be
+  enabled from the command line. See \ref yarp_embedded.
 * Added the `YARP_COMPILE_libYARP_logger` option (default `ON`).
 * SQLite3 is now required, and built, only if `YARP_COMPILE_libYARP_serversql` is
   enabled.

@@ -31,16 +31,16 @@ include(YarpPrintFeature)
 # USEFUL MACROS:
 
 # Search an external package.
-# When YARP_EMBEDDED is enabled, the package is searched only if it was requested
-# by the user (YARP_USE_${package}=ON).
+# If the packages are disabled by default (see YARP_PROFILE), the package is
+# searched only if it was requested by the user (YARP_USE_${package}=ON).
 # CMAKE_DISABLE_FIND_PACKAGE_${package} is not used on purpose, because it would
 # affect also the packages searched by other packages (for example PNG requires
 # ZLIB).
 macro(yarp_find_dependency package)
-  if(YARP_EMBEDDED)
+  if(NOT _yarp_default_use)
     option(YARP_USE_${package} "Use package ${package}" OFF)
   endif()
-  if(NOT YARP_EMBEDDED OR YARP_USE_${package})
+  if(_yarp_default_use OR YARP_USE_${package})
     find_package(${package} ${ARGN})
   endif()
 endmacro()
@@ -58,7 +58,7 @@ macro(checkandset_dependency package)
   endif()
 
   # YARP_USE_${package}
-  if(YARP_EMBEDDED)
+  if(NOT _yarp_default_use)
     option(YARP_USE_${package} "Use package ${package}" OFF)
     if(YARP_USE_${package} AND NOT YARP_HAS_SYSTEM_${package})
       message(WARNING "YARP_USE_${package} is enabled, but ${package} was not found.")
@@ -241,7 +241,7 @@ macro(print_dependency package)
   elseif(NOT YARP_HAS_${package} AND DEFINED YARP_BUILD_DEPS_${package} AND NOT YARP_BUILD_DEPS_${package})
     set(_reason "build dependencies missing")
     set(_color red)
-  elseif(YARP_EMBEDDED AND NOT YARP_HAS_${package} AND NOT "$CACHE{YARP_USE_${package}}")
+  elseif(NOT _yarp_default_use AND NOT YARP_HAS_${package} AND NOT "$CACHE{YARP_USE_${package}}")
     yarp_colorize_string(_help black 1 "YARP_USE_${package}")
     set(_reason "not requested (${_help})")
     set(_color yellow)
@@ -311,17 +311,17 @@ checkandset_dependency(YCM)
 # YARP_USE_ACE is marked as internal
 # ACE is always required on Windows
 set(_yarp_default_skip_ace OFF)
-if(YARP_EMBEDDED AND NOT WIN32 AND NOT YARP_USE_ACE)
+if(NOT _yarp_default_use AND NOT WIN32 AND NOT YARP_USE_ACE)
   set(_yarp_default_skip_ace ON)
 endif()
 option(SKIP_ACE "Compile YARP without ACE (Linux only, limited functionality)" ${_yarp_default_skip_ace})
 mark_as_advanced(SKIP_ACE)
 
 set(ACE_REQUIRED_VERSION 6.0.0)
-if(NOT YARP_EMBEDDED OR NOT SKIP_ACE)
+if(_yarp_default_use OR NOT SKIP_ACE)
   find_package(ACE ${ACE_REQUIRED_VERSION} QUIET)
 endif()
-if(YARP_EMBEDDED)
+if(NOT _yarp_default_use)
   # Controlled by SKIP_ACE, see below
   set(YARP_HAS_SYSTEM_ACE ${ACE_FOUND})
 else()
@@ -546,8 +546,8 @@ endif()
 set_property(CACHE YARP_USE_ACE PROPERTY TYPE INTERNAL)
 
 
-# YARP_eigen contains only headers, and Eigen3 must be explicitly requested when
-# YARP_EMBEDDED is enabled, therefore it is always enabled by default.
+# YARP_eigen contains only headers, and Eigen3 must be explicitly requested in
+# the embedded profile, therefore it is always enabled by default.
 yarp_dependent_option(
   YARP_COMPILE_libYARP_eigen "Do you want to compile the library YARP_eigen?" ON
   "YARP_HAS_Eigen3" OFF
@@ -876,7 +876,7 @@ print_dependency(SOXR)
 
 message(STATUS "Enabled features:")
 
-yarp_print_feature(YARP_EMBEDDED 0 "Embedded profile (minimal runtime)")
+message(STATUS " Build profile: ${YARP_PROFILE} (YARP_PROFILE)")
 yarp_print_feature(BUILD_SHARED_LIBS 0 "Build shared libraries")
 yarp_print_feature(SKIP_ACE 0 "Disable ACE library")
 yarp_print_feature(YARP_NO_DEPRECATED 0 "Filter out deprecated declarations from YARP API")
