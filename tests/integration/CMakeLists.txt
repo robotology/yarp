@@ -14,8 +14,10 @@ if(TARGET yarp)
 endif()
 
 # Similar to the previous test, but using yarpdev. Only device plugins are checked.
-add_test(NAME misc::check_yarpdev_list COMMAND ${YARP_BINARY_DIR}/bin/yarpdev --list)
-set_property(TEST misc::check_yarpdev_list PROPERTY ENVIRONMENT "YARP_DATA_DIRS=${YARP_BINARY_DIR}/share/yarp")
+if(TARGET yarpdev)
+  add_test(NAME misc::check_yarpdev_list COMMAND ${YARP_BINARY_DIR}/bin/yarpdev --list)
+  set_property(TEST misc::check_yarpdev_list PROPERTY ENVIRONMENT "YARP_DATA_DIRS=${YARP_BINARY_DIR}/share/yarp")
+endif()
 
 if(NOT YARP_ENABLE_INTEGRATION_TESTS)
   return()
@@ -26,8 +28,9 @@ add_test("integration::runtime" ${CMAKE_CURRENT_SOURCE_DIR}/check-runtime.sh)
 set_property(TEST "integration::runtime" PROPERTY WORKING_DIRECTORY ${YARP_BINARY_DIR})
 set_property(TEST "integration::runtime" PROPERTY TIMEOUT 2000)
 
-# The following tests use the yarp executable: skip them if it is not available
-if(NOT TARGET yarp)
+# The following tests use the yarp and yarpserver executables: skip them if they
+# are not available
+if(NOT TARGET yarp OR NOT TARGET yarpserver)
   return()
 endif()
 
