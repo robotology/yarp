@@ -114,9 +114,41 @@ endif()
 
 
 #########################################################################
+# Embedded profile.
+#
+# YARP_EMBEDDED changes only the *default* value of the other options, in order
+# to build a minimal runtime (YARP_conf, YARP_os, YARP_init, YARP_sig, YARP_dev).
+# Each component can still be enabled explicitly, for example:
+#   -DYARP_EMBEDDED=ON -DYARP_USE_JPEG=ON -DENABLE_yarpcar_mjpeg=ON
+
+option(YARP_EMBEDDED "Build a minimal YARP runtime for embedded targets (changes the default value of the other options)" OFF)
+
+if(YARP_EMBEDDED)
+  set(_yarp_default_shared OFF)
+  set(_yarp_default_compile OFF)
+  # All the plugins are disabled by default (see yarp_prepare_plugin).
+  set(YARP_PLUGINS_DISABLED_BY_DEFAULT ON)
+else()
+  set(_yarp_default_shared ON)
+  set(_yarp_default_compile ON)
+  set(YARP_PLUGINS_DISABLED_BY_DEFAULT OFF)
+endif()
+
+# The default values are not applied to the options already in the cache
+if(DEFINED _YARP_EMBEDDED_LAST)
+  if((YARP_EMBEDDED AND NOT _YARP_EMBEDDED_LAST) OR (NOT YARP_EMBEDDED AND _YARP_EMBEDDED_LAST))
+    message(WARNING "YARP_EMBEDDED was changed in an existing build directory: the options already in the cache keep their value. Use an empty build directory to get the default values of the new profile.")
+  endif()
+elseif(YARP_EMBEDDED AND DEFINED CACHE{YARP_COMPILE_libYARP_name})
+  message(WARNING "YARP_EMBEDDED was enabled in an existing build directory: the options already in the cache keep their value. Use an empty build directory to get the default values of the embedded profile.")
+endif()
+set(_YARP_EMBEDDED_LAST ${YARP_EMBEDDED} CACHE INTERNAL "Value of YARP_EMBEDDED in the previous CMake run")
+
+
+#########################################################################
 # Control whether libraries are shared or static.
 
-option(BUILD_SHARED_LIBS "Compile shared libraries rather than linking statically" ON)
+option(BUILD_SHARED_LIBS "Compile shared libraries rather than linking statically" ${_yarp_default_shared})
 mark_as_advanced(BUILD_SHARED_LIBS)
 
 set(YARP_DLL OFF)
@@ -135,7 +167,7 @@ endif()
 #########################################################################
 # Add the option to build only libraries and skip the binaries
 
-option(YARP_COMPILE_EXECUTABLES "Enable YARP executables." ON)
+option(YARP_COMPILE_EXECUTABLES "Enable YARP executables." ${_yarp_default_compile})
 
 
 #########################################################################

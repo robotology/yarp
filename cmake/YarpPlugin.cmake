@@ -216,6 +216,8 @@ endmacro()
 # be used (``<category>`` is not added if the name already contains it).
 # The ``DEFAULT`` argument, if set, will be used to set the default value for
 # this option, otherwise the plugin will be disabled by default.
+# If the ``YARP_PLUGINS_DISABLED_BY_DEFAULT`` variable is enabled, ``DEFAULT`` is
+# ignored and the plugin is disabled by default, unless it is ``INTERNAL``.
 # The ``DOC`` argument can be used to set a description for this option.
 # If the``ADVANCED`` option is enabled, this option is marked as advanced in
 # CMake.
@@ -309,6 +311,11 @@ macro(YARP_PREPARE_PLUGIN _plugin_name)
     set(_plugin_fullname "${_plugin_name}")
   endif()
 
+  # Ignore the default value of the plugin, see YARP_EMBEDDED
+  if(YARP_PLUGINS_DISABLED_BY_DEFAULT AND NOT _YPP_INTERNAL)
+    set(_YPP_DEFAULT OFF)
+  endif()
+
   if(NOT DEFINED _YPP_DOC)
     set(_feature_doc "${_plugin_name} ${_YPP_CATEGORY}")
     set(_option_doc "Enable/disable ${_plugin_name} ${_YPP_CATEGORY}")
@@ -336,7 +343,12 @@ macro(YARP_PREPARE_PLUGIN _plugin_name)
       if("${${_YPP_OPTION}}" STREQUAL "${_option_strings_last}")
         message(SEND_ERROR "That was a trick, you cannot outsmart me! I will never let you win! ${_YPP_OPTION} stays OFF until I say so! \"${_option_strings_first}\" is needed to build ${_plugin_name}. Now stop bothering me, and install your dependencies, if you really want this plugin.")
       endif()
-      unset(${_YPP_OPTION} CACHE)
+      if("${${_YPP_OPTION}}" MATCHES "-NOTFOUND$")
+        unset(${_YPP_OPTION} CACHE)
+      else()
+        # The value was changed by the user (for example from the command line)
+        set_property(CACHE ${_YPP_OPTION} PROPERTY STRINGS)
+      endif()
     endif()
   endif()
 

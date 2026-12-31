@@ -3,6 +3,10 @@
 
 project(YARP_logger)
 
+if(NOT YARP_COMPILE_libYARP_logger)
+  return()
+endif()
+
 add_subdirectory(src)
 
 if(YARP_COMPILE_TESTS)
