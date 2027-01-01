@@ -116,6 +116,8 @@ std::string ReturnValue::toString()
             return std::string("return_value_error_nws_nwc_communication_error");
         case return_code::return_value_error_not_ready:
             return std::string("return_value_error_not_ready");
+        case return_code::return_value_error_input_out_of_bounds:
+            return std::string("return_value_error_input_out_of_bounds");
         default:
         case return_code::return_value_uninitialized:
             return std::string("unknown/uninitialized");

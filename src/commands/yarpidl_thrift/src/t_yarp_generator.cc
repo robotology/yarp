@@ -57,6 +57,73 @@ class t_yarp_generator : public t_oop_generator
     int indent_h_{0};
     int indent_cpp_{0};
     int nest_level_{0}; // tracks container nesting depth to avoid loop-variable name collisions
+    // Name of the service method whose arguments are being deserialized
+    // (empty otherwise). Used to build the reason passed to reader.fail().
+    std::string deserialize_args_of_;
+    // Name of the outermost container being deserialized (empty otherwise).
+    std::string deserialize_container_of_;
+    // Name of the service method whose reply is being deserialized (empty otherwise).
+    std::string deserialize_reply_of_;
+
+    /**
+     * Build the reason that the generated code passes to reader.fail(reason)
+     * when a field cannot be deserialized. The receiver gets it as
+     * [fail] "reason" (for example "yarp rpc" prints it as the response).
+     *
+     * The reason is computed at generation time and written into the
+     * generated code as a string literal. It depends on the field being
+     * generated and on the current context: deserialize_reply_of_,
+     * deserialize_container_of_ and deserialize_args_of_, checked in this
+     * order (the first non-empty one decides the wording).
+     *
+     * @param tfield  the field (or method argument) being deserialized.
+     * @param missing selects which of the two generated checks the reason is for:
+     *   - true: the message ended before this field, i.e. the generated
+     *     `if (reader.noMore())` check failed. Emitted only for fields without
+     *     a default value.
+     *     Examples:
+     *       - method argument: "wrong arguments for setLanguageRPC: missing parameter 'language' (string)"
+     *       - struct field:    "missing field 'x' (i32)"
+     *       - container:       "wrong arguments for m: parameter 'v' has missing elements"
+     *       - reply:           "invalid reply for setLanguageRPC: reply is empty"
+     *   - false: a value is present but it cannot be read as the expected
+     *     type, i.e. the generated `reader.readXXX(...)` call failed (for
+     *     example a number where a string is expected). Emitted through
+     *     generate_deserialize_field_fallback(), only for fields without a
+     *     default value (otherwise the default is assigned instead of failing).
+     *     Examples:
+     *       - method argument: "wrong arguments for setLanguageRPC: parameter 'language' is not a valid string"
+     *       - struct field:    "field 'x' is not a valid i32"
+     *       - container:       "wrong arguments for m: parameter 'v' contains an element that is not a valid double"
+     *       - reply:           "invalid reply for setLanguageRPC: expected yReturnValue"
+     *
+     * Field and type names are thrift identifiers, so they can be embedded in
+     * the generated string literal without escaping.
+     */
+    std::string deserialize_fail_reason(t_field* tfield, bool missing) const
+    {
+        const std::string& fname = tfield->get_name();
+        const std::string tname = tfield->get_type()->get_name();
+        if (!deserialize_reply_of_.empty()) {
+            return "invalid reply for " + deserialize_reply_of_ + (missing ? ": reply is empty" : ": expected " + tname);
+        }
+        if (!deserialize_container_of_.empty()) {
+            const std::string what = deserialize_args_of_.empty()
+                ? "field '" + deserialize_container_of_ + "'"
+                : "wrong arguments for " + deserialize_args_of_ + ": parameter '" + deserialize_container_of_ + "'";
+            return what + (missing ? " has missing elements" : " contains an element that is not a valid " + tname);
+        }
+        if (!deserialize_args_of_.empty()) {
+            if (missing) {
+                return "wrong arguments for " + deserialize_args_of_ + ": missing parameter '" + fname + "' (" + tname + ")";
+            }
+            return "wrong arguments for " + deserialize_args_of_ + ": parameter '" + fname + "' is not a valid " + tname;
+        }
+        if (missing) {
+            return "missing field '" + fname + "' (" + tname + ")";
+        }
+        return "field '" + fname + "' is not a valid " + tname;
+    }
 
     // Files
     ofstream_with_content_based_conditional_update f_out_common_;
@@ -1489,7 +1556,7 @@ void t_yarp_generator::generate_deserialize_field_fallback(std::ostringstream& f
     if (tfield->get_value() != nullptr) {
         f_cpp_ << indent_cpp() << name << " = " << print_const_value(tfield->get_value(), tfield->get_type()) << ";\n";
     } else {
-        f_cpp_ << indent_cpp() << "reader.fail();\n";
+        f_cpp_ << indent_cpp() << "reader.fail(\"" << deserialize_fail_reason(tfield, false) << "\");\n";
         f_cpp_ << indent_cpp() << "return false;\n";
     }
 }
@@ -1515,7 +1582,7 @@ void t_yarp_generator::generate_deserialize_field(std::ostringstream& f_cpp_,
         f_cpp_ << indent_cpp() << "if (reader.noMore()) {\n";
         indent_up_cpp();
         {
-            f_cpp_ << indent_cpp() << "reader.fail();\n";
+            f_cpp_ << indent_cpp() << "reader.fail(\"" << deserialize_fail_reason(tfield, true) << "\");\n";
             f_cpp_ << indent_cpp() << "return false;\n";
         }
         indent_down_cpp();
@@ -1679,6 +1746,12 @@ void t_yarp_generator::generate_deserialize_container(std::ostringstream& f_cpp_
     // the outer index embedded in "name" to resolve to the wrong variable.
     const std::string _i_var = "_i" + std::to_string(nest_level_++);
 
+    // Errors on the elements are reported against the outermost container
+    const bool outermost_container = deserialize_container_of_.empty();
+    if (outermost_container) {
+        deserialize_container_of_ = name;
+    }
+
     if (ttype->is_map())
     {
         // Begin scope of _csize
@@ -1806,6 +1879,9 @@ void t_yarp_generator::generate_deserialize_container(std::ostringstream& f_cpp_
         f_cpp_ << indent_cpp() << "}\n";
     }
 
+    if (outermost_container) {
+        deserialize_container_of_.clear();
+    }
     --nest_level_;
 }
 
@@ -3982,12 +4058,12 @@ void t_yarp_generator::generate_service(t_service* tservice)
         f_cpp_ << "{\n";
         f_cpp_ << "    yarp::os::idl::WireReader reader(connection);\n";
         f_cpp_ << "    if (!reader.readListHeader()) {\n";
-        f_cpp_ << "        reader.fail();\n";
+        f_cpp_ << "        reader.fail(\"invalid reply for getRemoteProtocolVersion: malformed message\");\n";
         f_cpp_ << "        return false;\n";
         f_cpp_ << "    }\n";
         f_cpp_ << "\n";
         f_cpp_ << "    if (!helper_proto.read(connection)) {\n";
-        f_cpp_ << "        reader.fail();\n";
+        f_cpp_ << "        reader.fail(\"invalid reply for getRemoteProtocolVersion: expected a protocol version\");\n";
         f_cpp_ << "        return false;\n";
         f_cpp_ << "    }\n";
         f_cpp_ << "    return true;\n";
@@ -4418,7 +4494,7 @@ void t_yarp_generator::generate_service_helper_classes_impl_command_read_connect
         f_cpp_ << indent_cpp() << "if (!reader.readListHeader()) {\n";
         indent_up_cpp();
         {
-            f_cpp_ << indent_cpp() << "reader.fail();\n";
+            f_cpp_ << indent_cpp() << "reader.fail(\"malformed message\");\n";
             f_cpp_ << indent_cpp() << "return false;\n";
         }
         indent_down_cpp();
@@ -4540,7 +4616,7 @@ void t_yarp_generator::generate_service_helper_classes_impl_command_readtag(t_fu
         f_cpp_ << indent_cpp() << "if (tag != s_tag) {\n";
         indent_up_cpp();
         {
-            f_cpp_ << indent_cpp() << "reader.fail();\n";
+            f_cpp_ << indent_cpp() << "reader.fail(\"unknown command: \" + tag);\n";
             f_cpp_ << indent_cpp() << "return false;\n";
         }
         indent_down_cpp();
@@ -4564,13 +4640,15 @@ void t_yarp_generator::generate_service_helper_classes_impl_command_readargs(t_f
     f_cpp_ << indent_cpp() << "{\n";
     indent_up_cpp();
     {
+        deserialize_args_of_ = fname;
         for (const auto& arg : args) {
             generate_deserialize_field(f_cpp_, arg, "", "", is_member_nested(arg));
         }
+        deserialize_args_of_.clear();
         f_cpp_ << indent_cpp() << "if (!reader.noMore()) {\n";
         indent_up_cpp();
         {
-            f_cpp_ << indent_cpp() << "reader.fail();\n";
+            f_cpp_ << indent_cpp() << "reader.fail(\"wrong arguments for " << fname << ": too many arguments (expected " << args.size() << ")\");\n";
             f_cpp_ << indent_cpp() << "return false;\n";
         }
         indent_down_cpp();
@@ -4697,7 +4775,9 @@ void t_yarp_generator::generate_service_helper_classes_impl_reply_read_wirereade
                 f_cpp_ << indent_cpp() << "if (!reader.readListReturn())" << inline_return_cpp("false");
             }
             if (!returntype->is_void()) {
+                deserialize_reply_of_ = function->get_name();
                 generate_deserialize_field(f_cpp_, &returnfield, "");
+                deserialize_reply_of_.clear();
             }
         }
         f_cpp_ << indent_cpp() << "return true;\n";
@@ -5007,7 +5087,7 @@ void t_yarp_generator::generate_service_read(t_service* tservice, std::ostringst
         f_cpp_ << indent_cpp() << "if (!reader.readListHeader()) {\n";
         indent_up_cpp();
         {
-            f_cpp_ << indent_cpp() << "reader.fail();\n";
+            f_cpp_ << indent_cpp() << "reader.fail(\"malformed message\");\n";
             f_cpp_ << indent_cpp() << "return false;\n";
         }
         indent_down_cpp();
@@ -5024,6 +5104,8 @@ void t_yarp_generator::generate_service_read(t_service* tservice, std::ostringst
         }
         indent_down_cpp();
         f_cpp_ << indent_cpp() << "}\n";
+        // Keep the first word to report it if the command is not recognized
+        f_cpp_ << indent_cpp() << "const std::string command_name = tag;\n";
         f_cpp_ << indent_cpp() << "while (tag_len <= max_tag_len && !reader.isError()) {\n";
         indent_up_cpp();
         {
@@ -5033,7 +5115,7 @@ void t_yarp_generator::generate_service_read(t_service* tservice, std::ostringst
                 f_cpp_ << indent_cpp() <<"if(tag == \"getRemoteProtocolVersion\") {\n";
                 f_cpp_ << indent_cpp() <<"    if (!reader.noMore()) {\n";
                 f_cpp_ << indent_cpp() <<"        yError(\"Reader invalid protocol?! %s:%d - %s\", __FILE__, __LINE__, __YFUNCTION__);\n";
-                f_cpp_ << indent_cpp() <<"        reader.fail();\n";
+                f_cpp_ << indent_cpp() <<"        reader.fail(\"wrong arguments for getRemoteProtocolVersion: too many arguments (expected 0)\");\n";
                 f_cpp_ << indent_cpp() <<"        return false;\n";
                 f_cpp_ << indent_cpp() <<"    }\n";
                 f_cpp_ << "\n";
@@ -5145,7 +5227,7 @@ void t_yarp_generator::generate_service_read(t_service* tservice, std::ostringst
             f_cpp_ << indent_cpp() << "if (reader.noMore()) {\n";
             indent_up_cpp();
             {
-                f_cpp_ << indent_cpp() << "reader.fail();\n";
+                f_cpp_ << indent_cpp() << "reader.fail(\"unknown command: \" + command_name);\n";
                 f_cpp_ << indent_cpp() << "return false;\n";
             }
             indent_down_cpp();
@@ -5161,6 +5243,22 @@ void t_yarp_generator::generate_service_read(t_service* tservice, std::ostringst
             f_cpp_ << indent_cpp() << "}\n";
             f_cpp_ << indent_cpp() << "tag.append(\"_\").append(next_tag);\n";
             f_cpp_ << indent_cpp() << "tag_len = std::count(tag.begin(), tag.end(), '_') + 1;\n";
+        }
+        indent_down_cpp();
+        f_cpp_ << indent_cpp() << "}\n";
+        // No method matched (e.g. too many words, or a word that is not a
+        // string). Always send a reply, otherwise an RPC client such as
+        // "yarp rpc" would wait forever.
+        f_cpp_ << indent_cpp() << "if (command_name.empty()) {\n";
+        indent_up_cpp();
+        {
+            f_cpp_ << indent_cpp() << "reader.fail(\"unknown command: command name must be a string\");\n";
+        }
+        indent_down_cpp();
+        f_cpp_ << indent_cpp() << "} else {\n";
+        indent_up_cpp();
+        {
+            f_cpp_ << indent_cpp() << "reader.fail(\"unknown command: \" + command_name);\n";
         }
         indent_down_cpp();
         f_cpp_ << indent_cpp() << "}\n";
