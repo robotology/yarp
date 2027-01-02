@@ -570,7 +570,6 @@ bool yarp::os::impl::HttpCarrier::checkHeader(const Bytes& header)
     bool ok = checkHeader(header, "GET /");
     if (!ok) {
         // http carrier accepts POST /form but not general posts
-        // (leave that to xmlrpc carrier)
         ok = checkHeader(header, "POST /fo");
     } else {
         // make sure it isn't a MJPEG stream get or a websocket request

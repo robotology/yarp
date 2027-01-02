@@ -30,6 +30,21 @@ include(YarpPrintFeature)
 
 # USEFUL MACROS:
 
+# Search an external package.
+# If the packages are disabled by default (see YARP_PROFILE), the package is
+# searched only if it was requested by the user (YARP_USE_${package}=ON).
+# CMAKE_DISABLE_FIND_PACKAGE_${package} is not used on purpose, because it would
+# affect also the packages searched by other packages (for example PNG requires
+# ZLIB).
+macro(yarp_find_dependency package)
+  if(NOT _yarp_default_use)
+    option(YARP_USE_${package} "Use package ${package}" OFF)
+  endif()
+  if(_yarp_default_use OR YARP_USE_${package})
+    find_package(${package} ${ARGN})
+  endif()
+endmacro()
+
 # Check if a package is installed and set some cmake variables
 macro(checkandset_dependency package)
 
@@ -43,8 +58,17 @@ macro(checkandset_dependency package)
   endif()
 
   # YARP_USE_${package}
-  cmake_dependent_option(YARP_USE_${package} "Use package ${package}" TRUE
-                         YARP_HAS_SYSTEM_${package} FALSE)
+  if(NOT _yarp_default_use)
+    option(YARP_USE_${package} "Use package ${package}" OFF)
+    if(YARP_USE_${package} AND NOT YARP_HAS_SYSTEM_${package})
+      message(WARNING "YARP_USE_${package} is enabled, but ${package} was not found.")
+      # The cached value is not modified
+      set(YARP_USE_${package} FALSE)
+    endif()
+  else()
+    cmake_dependent_option(YARP_USE_${package} "Use package ${package}" TRUE
+                           YARP_HAS_SYSTEM_${package} FALSE)
+  endif()
   if(NOT "${package}" STREQUAL "${PKG}")
     yarp_renamed_option(YARP_USE_${PKG} YARP_USE_${package}) # Deprecated since YARP 3.2
   endif()
@@ -217,6 +241,10 @@ macro(print_dependency package)
   elseif(NOT YARP_HAS_${package} AND DEFINED YARP_BUILD_DEPS_${package} AND NOT YARP_BUILD_DEPS_${package})
     set(_reason "build dependencies missing")
     set(_color red)
+  elseif(NOT _yarp_default_use AND NOT YARP_HAS_${package} AND NOT "$CACHE{YARP_USE_${package}}")
+    yarp_colorize_string(_help black 1 "YARP_USE_${package}")
+    set(_reason "not requested (${_help})")
+    set(_color yellow)
   elseif(NOT YARP_HAS_${package})
     if (${CMAKE_DISABLE_FIND_PACKAGE_${package}})
       set(_reason "disabled by the user (${_help})")
@@ -276,43 +304,58 @@ endmacro()
 
 # YCM is already searched in the main extern/ycm, therefore there is no need to
 # look for it here.
+option(YARP_USE_YCM "Use package YCM" TRUE) # Always required
 checkandset_dependency(YCM)
 
+# FIXME Deprecate SKIP_ACE in favour of YARP_USE_ACE
+# YARP_USE_ACE is marked as internal
+# ACE is always required on Windows
+set(_yarp_default_skip_ace OFF)
+if(NOT _yarp_default_use AND NOT WIN32 AND NOT YARP_USE_ACE)
+  set(_yarp_default_skip_ace ON)
+endif()
+option(SKIP_ACE "Compile YARP without ACE (Linux only, limited functionality)" ${_yarp_default_skip_ace})
+mark_as_advanced(SKIP_ACE)
+
 set(ACE_REQUIRED_VERSION 6.0.0)
-find_package(ACE ${ACE_REQUIRED_VERSION} QUIET)
-checkandset_dependency(ACE)
+if(_yarp_default_use OR NOT SKIP_ACE)
+  find_package(ACE ${ACE_REQUIRED_VERSION} QUIET)
+endif()
+if(NOT _yarp_default_use)
+  # Controlled by SKIP_ACE, see below
+  set(YARP_HAS_SYSTEM_ACE ${ACE_FOUND})
+else()
+  checkandset_dependency(ACE)
+endif()
 
 set(RobotTestingFramework_REQUIRED_VERSION 2)
-find_package(RobotTestingFramework ${RobotTestingFramework_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(RobotTestingFramework ${RobotTestingFramework_REQUIRED_VERSION} QUIET)
 checkandset_dependency(RobotTestingFramework)
 
 find_package(SQLite3 QUIET)
 checkbuildandset_dependency(SQLite3)
 
-find_package(Libedit QUIET)
+yarp_find_dependency(Libedit QUIET)
 checkandset_dependency(Libedit)
 
 set(TinyXML_REQUIRED_VERSION 2.6)
 find_package(TinyXML ${TinyXML_REQUIRED_VERSION} QUIET)
 checkbuildandset_dependency(TinyXML)
 
-set(YARP_CUSTOM_REASON_xmlrpcpp "customized version")
-buildandset_dependency(xmlrpcpp)
-
 set(YARP_CUSTOM_REASON_hmac "not searched")
 buildandset_dependency(hmac)
 
-find_package(Eigen3 QUIET)
+yarp_find_dependency(Eigen3 QUIET)
 checkandset_dependency(Eigen3)
 
 set(Qt5_REQUIRED_VERSION 5.4)
-find_package(Qt5 ${Qt5_REQUIRED_VERSION} COMPONENTS Core Widgets Gui Quick Qml Multimedia Xml PrintSupport OPTIONAL_COMPONENTS DBus QUIET)
+yarp_find_dependency(Qt5 ${Qt5_REQUIRED_VERSION} COMPONENTS Core Widgets Gui Quick Qml Multimedia Xml PrintSupport OPTIONAL_COMPONENTS DBus QUIET)
 checkandset_dependency(Qt5)
 
 find_package(QCustomPlot QUIET)
 checkbuildandset_dependency(QCustomPlot Qt5)
 
-find_package(Graphviz QUIET)
+yarp_find_dependency(Graphviz QUIET)
 checkandset_dependency(Graphviz)
 
 set(YARP_CUSTOM_REASON_QGVCore "customized version")
@@ -320,105 +363,105 @@ find_package(QGVCore QUIET)
 checkbuildandset_dependency(QGVCore Qt5 Graphviz)
 
 set(SWIG_REQUIRED_VERSION 4)
-find_package(SWIG ${SWIG_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(SWIG ${SWIG_REQUIRED_VERSION} QUIET)
 checkandset_dependency(SWIG)
 
 # Both OpenCV 4 and 5 are supported
 set(OpenCV_REQUIRED_VERSION 4)
-find_package(OpenCV ${OpenCV_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(OpenCV ${OpenCV_REQUIRED_VERSION} QUIET)
 if(NOT OpenCV_FOUND)
-  find_package(OpenCV ${OpenCV_REQUIRED_VERSION} QUIET)
+  yarp_find_dependency(OpenCV ${OpenCV_REQUIRED_VERSION} QUIET)
 endif()
 if(NOT OpenCV_FOUND)
-  find_package(OpenCV 5 QUIET)
+  yarp_find_dependency(OpenCV 5 QUIET)
 endif()
 checkandset_dependency(OpenCV)
 
-find_package(Lua QUIET)
+yarp_find_dependency(Lua QUIET)
 checkandset_dependency(Lua)
 
-find_package(Python QUIET COMPONENTS Interpreter Development)
+yarp_find_dependency(Python QUIET COMPONENTS Interpreter Development)
 checkandset_dependency(Python)
 
 set(Libdc1394_REQUIRED_VERSION 2.0)
-find_package(Libdc1394 ${Libdc1394_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(Libdc1394 ${Libdc1394_REQUIRED_VERSION} QUIET)
 checkandset_dependency(Libdc1394)
 
-find_package(JPEG QUIET)
+yarp_find_dependency(JPEG QUIET)
 checkandset_dependency(JPEG)
 
-find_package(ZLIB QUIET)
+yarp_find_dependency(ZLIB QUIET)
 checkandset_dependency(ZLIB)
 
-find_package(PNG QUIET)
+yarp_find_dependency(PNG QUIET)
 checkandset_dependency(PNG)
 
-find_package(MPI QUIET)
+yarp_find_dependency(MPI QUIET)
 checkandset_dependency(MPI)
 
-find_package(OpenGL QUIET)
+yarp_find_dependency(OpenGL QUIET)
 checkandset_dependency(OpenGL)
 
-find_package(FTDI QUIET)
+yarp_find_dependency(FTDI QUIET)
 checkandset_dependency(FTDI)
 
-find_package(FFMPEG COMPONENTS avcodec avutil OPTIONAL_COMPONENTS avformat avdevice swscale QUIET)
+yarp_find_dependency(FFMPEG COMPONENTS avcodec avutil OPTIONAL_COMPONENTS avformat avdevice swscale QUIET)
 checkandset_dependency(FFMPEG)
 
-find_package(SDL QUIET)
+yarp_find_dependency(SDL QUIET)
 checkandset_dependency(SDL)
 
-find_package(PortAudio QUIET)
+yarp_find_dependency(PortAudio QUIET)
 checkandset_dependency(PortAudio)
 
 set(ZFP_REQUIRED_VERSION 0.5.1)
-find_package(ZFP ${ZFP_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(ZFP ${ZFP_REQUIRED_VERSION} QUIET)
 checkandset_dependency(ZFP)
 
-find_package(OpenNI2 QUIET)
+yarp_find_dependency(OpenNI2 QUIET)
 checkandset_dependency(OpenNI2)
 
 # This is required before PCL
-find_package(jsoncpp QUIET)
+yarp_find_dependency(jsoncpp QUIET)
 checkandset_dependency(jsoncpp)
 
-find_package(PCL COMPONENTS common io QUIET)
+yarp_find_dependency(PCL COMPONENTS common io QUIET)
 checkandset_dependency(PCL)
 
-find_package(Doxygen)
+yarp_find_dependency(Doxygen)
 checkandset_dependency(Doxygen)
 
-find_package(GObject QUIET)
+yarp_find_dependency(GObject QUIET)
 checkandset_dependency(GObject)
 
-find_package(GLIB2 QUIET)
+yarp_find_dependency(GLIB2 QUIET)
 checkandset_dependency(GLIB2)
 
-find_package(SOXR QUIET)
+yarp_find_dependency(SOXR QUIET)
 checkandset_dependency(SOXR)
 
 set(GStreamer_REQUIRED_VERSION 1.4)
-find_package(GStreamer ${GStreamer_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(GStreamer ${GStreamer_REQUIRED_VERSION} QUIET)
 checkandset_dependency(GStreamer)
 
 set(GStreamerPluginsBase_REQUIRED_VERSION 1.4)
-find_package(GStreamerPluginsBase ${GStreamerPluginsBase_REQUIRED_VERSION} COMPONENTS app QUIET)
+yarp_find_dependency(GStreamerPluginsBase ${GStreamerPluginsBase_REQUIRED_VERSION} COMPONENTS app QUIET)
 checkandset_dependency(GStreamerPluginsBase)
 
 set(BISON_REQUIRED_VERSION 2.5)
-find_package(BISON ${BISON_REQUIRED_VERSION} QUIET)
+yarp_find_dependency(BISON ${BISON_REQUIRED_VERSION} QUIET)
 checkandset_dependency(BISON)
 
-find_package(FLEX QUIET)
+yarp_find_dependency(FLEX QUIET)
 checkandset_dependency(FLEX)
 
-find_package(I2C QUIET)
+yarp_find_dependency(I2C QUIET)
 checkandset_dependency(I2C)
 
-find_package(Libv4l2 QUIET)
+yarp_find_dependency(Libv4l2 QUIET)
 checkandset_dependency(Libv4l2)
 
-find_package(Libv4lconvert QUIET)
+yarp_find_dependency(Libv4lconvert QUIET)
 checkandset_dependency(Libv4lconvert)
 
 ################################################################################
@@ -439,7 +482,12 @@ macro(YARP_DEPENDENT_OPTION _option _doc _default _deps _force)
       if("${${_option}}" STREQUAL "${_option_strings_last}")
         message(SEND_ERROR "That was a trick, you cannot outsmart me! I will never let you win! ${_option} stays OFF until I say so! \"${_option_strings_first}\" is needed to enable ${_option}. Now stop bothering me, and install your dependencies, if you really want to enable this option.")
       endif()
-      unset(${_option} CACHE)
+      if("${${_option}}" MATCHES "-NOTFOUND$")
+        unset(${_option} CACHE)
+      else()
+        # The value was changed by the user (for example from the command line)
+        set_property(CACHE ${_option} PROPERTY STRINGS)
+      endif()
     endif()
   endif()
 
@@ -480,10 +528,7 @@ macro(YARP_DEPENDENT_OPTION _option _doc _default _deps _force)
 endmacro()
 
 
-# FIXME Deprecate SKIP_ACE in favour of YARP_USE_ACE
-# YARP_USE_ACE is marked as internal
-option(SKIP_ACE "Compile YARP without ACE (Linux only, limited functionality)" OFF)
-mark_as_advanced(SKIP_ACE)
+# SKIP_ACE is declared above, before searching ACE
 if(SKIP_ACE)
   set(YARP_USE_ACE FALSE CACHE BOOL "Use ACE" FORCE)
   unset(YARP_HAS_ACE) # Not set = disabled
@@ -498,9 +543,15 @@ endif()
 set_property(CACHE YARP_USE_ACE PROPERTY TYPE INTERNAL)
 
 
+# YARP_eigen contains only headers, and Eigen3 must be explicitly requested in
+# the embedded profile, therefore it is always enabled by default.
 yarp_dependent_option(
-  YARP_COMPILE_libYARP_math "Create math library YARP_math?" ON
-  YARP_HAS_Eigen3 OFF
+  YARP_COMPILE_libYARP_eigen "Do you want to compile the library YARP_eigen?" ON
+  "YARP_HAS_Eigen3" OFF
+)
+yarp_dependent_option(
+  YARP_COMPILE_libYARP_math "Create math library YARP_math?" ${_yarp_default_compile}
+  "YARP_HAS_Eigen3;YARP_COMPILE_libYARP_eigen" OFF
 )
 
 if(NOT YARP_COMPILE_libYARP_math)
@@ -508,28 +559,29 @@ if(NOT YARP_COMPILE_libYARP_math)
 endif()
 
 yarp_dependent_option(
-  YARP_COMPILE_libYARP_robotinterface "Do you want to compile the library YARP_robotinterface?" ON
+  YARP_COMPILE_libYARP_robotinterface "Do you want to compile the library YARP_robotinterface?" ${_yarp_default_compile}
   "YARP_HAS_TinyXML" OFF
 )
 
-option(YARP_COMPILE_libYARP_companion "Do you want to compile the library YARP_companion?" ON)
-option(YARP_COMPILE_libYARP_name "Do you want to compile the library YARP_name?" ON)
-option(YARP_COMPILE_libYARP_run "Do you want to compile the library YARP_run?" ON)
-option(YARP_COMPILE_libYARP_dataplayer "Do you want to compile the library YARP_dataplayer?" ON)
+option(YARP_COMPILE_libYARP_companion "Do you want to compile the library YARP_companion?" ${_yarp_default_compile})
+option(YARP_COMPILE_libYARP_name "Do you want to compile the library YARP_name?" ${_yarp_default_compile})
+option(YARP_COMPILE_libYARP_run "Do you want to compile the library YARP_run?" ${_yarp_default_compile})
+option(YARP_COMPILE_libYARP_dataplayer "Do you want to compile the library YARP_dataplayer?" ${_yarp_default_compile})
+option(YARP_COMPILE_libYARP_logger "Do you want to compile the library YARP_logger?" ${_yarp_default_compile})
 yarp_dependent_option(
-  YARP_COMPILE_libYARP_serversql "Do you want to compile the library YARP_serversql?" ON
+  YARP_COMPILE_libYARP_serversql "Do you want to compile the library YARP_serversql?" ${_yarp_default_compile}
   "YARP_COMPILE_libYARP_name" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_libYARP_profiler "Do you want to compile the library YARP_profiler?" ON
+  YARP_COMPILE_libYARP_profiler "Do you want to compile the library YARP_profiler?" ${_yarp_default_compile}
   "YARP_COMPILE_libYARP_companion" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_libYARP_stats "Do you want to compile the library YARP_stats?" ON
+  YARP_COMPILE_libYARP_stats "Do you want to compile the library YARP_stats?" ${_yarp_default_compile}
   "YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_libYARP_manager "Do you want to compile the library YARP_manager?" ON
+  YARP_COMPILE_libYARP_manager "Do you want to compile the library YARP_manager?" ${_yarp_default_compile}
   "YARP_HAS_TinyXML" OFF
 )
 
@@ -542,7 +594,7 @@ if(YARP_COMPILE_TESTS AND NOT YARP_COMPILE_libYARP_serversql)
 endif()
 
 yarp_dependent_option(
-  YARP_COMPILE_GUIS "Do you want to compile GUIs" ON
+  YARP_COMPILE_GUIS "Do you want to compile GUIs" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 
@@ -603,139 +655,139 @@ _yarp_renamed_executable_options(YARP_COMPILE_EXE
 #######################################################
 
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpidl_thrift "Do you want to compile yarpidl_thrift?" ON
+  YARP_COMPILE_EXE_yarpidl_thrift "Do you want to compile yarpidl_thrift?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpserver "Do you want to compile yarpserver?" ON
+  YARP_COMPILE_EXE_yarpserver "Do you want to compile yarpserver?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_serversql" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarp "Do you want to compile yarp?" ON
+  YARP_COMPILE_EXE_yarp "Do you want to compile yarp?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_serversql;YARP_COMPILE_libYARP_run;YARP_COMPILE_libYARP_companion" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarp-config "Do you want to compile yarp-config?" ON
+  YARP_COMPILE_EXE_yarp-config "Do you want to compile yarp-config?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpRerun "Do you want to compile yarpRerun?" ON
+  YARP_COMPILE_EXE_yarpRerun "Do you want to compile yarpRerun?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarprun "Do you want to compile yarprun?" ON
+  YARP_COMPILE_EXE_yarprun "Do you want to compile yarprun?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_run" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarphear "Do you want to compile yarphear?" ON
+  YARP_COMPILE_EXE_yarphear "Do you want to compile yarphear?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpdev "Do you want to compile yarpdev?" ON
+  YARP_COMPILE_EXE_yarpdev "Do you want to compile yarpdev?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpDeviceParamParserGenerator "Do you want to compile yarpDeviceParamParserGenerator?" ON
+  YARP_COMPILE_EXE_yarpDeviceParamParserGenerator "Do you want to compile yarpDeviceParamParserGenerator?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpconnectionsstats "Do you want to compile yarpconnectionsstats?" ON
+  YARP_COMPILE_EXE_yarpconnectionsstats "Do you want to compile yarpconnectionsstats?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_stats" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarplogger-console "Do you want to compile yarplogger-console?" ON
-  "YARP_COMPILE_EXECUTABLES" OFF
+  YARP_COMPILE_EXE_yarplogger-console "Do you want to compile yarplogger-console?" ${_yarp_default_compile}
+  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_logger" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpdataplayer-console "Do you want to compile yarpdataplayer-console?" ON
+  YARP_COMPILE_EXE_yarpdataplayer-console "Do you want to compile yarpdataplayer-console?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_dataplayer" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarprobotinterface "Do you want to compile yarprobotinterface?" ON
+  YARP_COMPILE_EXE_yarprobotinterface "Do you want to compile yarprobotinterface?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_HAS_TinyXML" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpmanager-console "Do you want to compile YARP Module Manager (console)?" ON
+  YARP_COMPILE_EXE_yarpmanager-console "Do you want to compile YARP Module Manager (console)?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_HAS_TinyXML;YARP_COMPILE_libYARP_manager" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpdatadumper "Do you want to compile yarpdatadumper?" ON
+  YARP_COMPILE_EXE_yarpdatadumper "Do you want to compile yarpdatadumper?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpActionsPlayer "Do you want to compile yarpActionsPlayer?" ON
+  YARP_COMPILE_EXE_yarpActionsPlayer "Do you want to compile yarpActionsPlayer?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpAudioPlayer "Do you want to compile yarpAudioPlayer?" ON
+  YARP_COMPILE_EXE_yarpAudioPlayer "Do you want to compile yarpAudioPlayer?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpview "Do you want to compile yarpview?" ON
+  YARP_COMPILE_GUI_yarpview "Do you want to compile yarpview?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpmanager "Do you want to compile yarpmanager?" ON
+  YARP_COMPILE_GUI_yarpmanager "Do you want to compile yarpmanager?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_TinyXML;YARP_COMPILE_libYARP_manager;YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarplogger "Do you want to create yarplogger?" ON
-  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
+  YARP_COMPILE_GUI_yarplogger "Do you want to create yarplogger?" ${_yarp_default_compile}
+  "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_COMPILE_libYARP_logger" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpscope "Do you want to create yarpscope?" ON
+  YARP_COMPILE_GUI_yarpscope "Do you want to create yarpscope?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_TinyXML;YARP_HAS_QCustomPlot" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpdataplayer "Do you want to compile yarpdataplayer?" ON
+  YARP_COMPILE_GUI_yarpdataplayer "Do you want to compile yarpdataplayer?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_COMPILE_libYARP_dataplayer" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpmotorgui "Do you want to compile yarpmotorgui?" ON
+  YARP_COMPILE_GUI_yarpmotorgui "Do you want to compile yarpmotorgui?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpbatterygui "Do you want to compile yarpbatterygui?" ON
+  YARP_COMPILE_GUI_yarpbatterygui "Do you want to compile yarpbatterygui?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpaudiocontrolgui "Do you want to compile yarpaudiocontrolgui?" ON
+  YARP_COMPILE_GUI_yarpaudiocontrolgui "Do you want to compile yarpaudiocontrolgui?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpmobilebasegui "Do you want to compile yarpmobilebasegui?" ON
+  YARP_COMPILE_GUI_yarpmobilebasegui "Do you want to compile yarpmobilebasegui?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarplaserscannergui  "Do you want to compile yarplaserscannergui?" ON
+  YARP_COMPILE_GUI_yarplaserscannergui  "Do you want to compile yarplaserscannergui?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_OpenCV" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpopencvdisplay  "Do you want to compile yarpopencvdisplay?" ON
+  YARP_COMPILE_GUI_yarpopencvdisplay  "Do you want to compile yarpopencvdisplay?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_OpenCV" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpviz "Do you want to compile yarpviz?" ON
+  YARP_COMPILE_GUI_yarpviz "Do you want to compile yarpviz?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5;YARP_HAS_Graphviz;YARP_HAS_QGVCore;YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpframegrabbergui "Do you want to compile yarpframegrabbergui?" ON
+  YARP_COMPILE_GUI_yarpframegrabbergui "Do you want to compile yarpframegrabbergui?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpconnectionsinfo "Do you want to compile yarpconnectionsinfo?" ON
+  YARP_COMPILE_EXE_yarpconnectionsinfo "Do you want to compile yarpconnectionsinfo?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_libYARP_profiler" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_EXE_yarpRobotDescriptionInfo "Do you want to compile yarpRobotDescriptionInfo?" ON
+  YARP_COMPILE_EXE_yarpRobotDescriptionInfo "Do you want to compile yarpRobotDescriptionInfo?" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_RobotTestingFramework_ADDONS "Compile Robot Testing Framework addons." ON
+  YARP_COMPILE_RobotTestingFramework_ADDONS "Compile Robot Testing Framework addons." ${_yarp_default_compile}
   "YARP_HAS_RobotTestingFramework;YARP_COMPILE_libYARP_manager;YARP_COMPILE_libYARP_serversql" OFF
 )
 yarp_dependent_option(
-  YARP_COMPILE_GUI_yarpllmgui "Do you want to compile yarpllmgui" ON
+  YARP_COMPILE_GUI_yarpllmgui "Do you want to compile yarpllmgui" ${_yarp_default_compile}
   "YARP_COMPILE_EXECUTABLES;YARP_COMPILE_GUIS;YARP_HAS_Qt5" OFF
 )
 
@@ -753,6 +805,11 @@ if(NOT YARP_COMPILE_EXE_yarprobotinterface AND
    NOT YARP_COMPILE_libYARP_robotinterface)
   set(YARP_BUILD_TinyXML FALSE)
   unset(YARP_HAS_TinyXML)
+endif()
+
+if(NOT YARP_COMPILE_libYARP_serversql)
+  set(YARP_BUILD_SQLite3 FALSE)
+  unset(YARP_HAS_SQLite3)
 endif()
 
 if(NOT YARP_COMPILE_GUI_yarpviz)
@@ -776,7 +833,6 @@ print_dependency(RobotTestingFramework)
 print_dependency(SQLite3)
 print_dependency(Eigen3)
 print_dependency(TinyXML)
-print_dependency(xmlrpcpp)
 print_dependency(hmac)
 print_dependency(Qt5)
 print_dependency(QCustomPlot)
@@ -816,12 +872,14 @@ print_dependency(SOXR)
 
 message(STATUS "Enabled features:")
 
+message(STATUS " Build profile: ${YARP_PROFILE} (YARP_PROFILE)")
 yarp_print_feature(BUILD_SHARED_LIBS 0 "Build shared libraries")
 yarp_print_feature(SKIP_ACE 0 "Disable ACE library")
 yarp_print_feature(YARP_NO_DEPRECATED 0 "Filter out deprecated declarations from YARP API")
 yarp_print_feature(YARP_NO_DEPRECATED_WARNINGS 1 "Do not warn when using YARP deprecated declarations")
 
-yarp_print_feature(YARP_COMPILE_libYARP_math 0 "Compile YARP_math library")
+yarp_print_feature(YARP_COMPILE_libYARP_eigen 0 "Compile YARP_eigen library${YARP_COMPILE_libYARP_eigen_disable_reason}")
+yarp_print_feature(YARP_COMPILE_libYARP_math 0 "Compile YARP_math library${YARP_COMPILE_libYARP_math_disable_reason}")
 yarp_print_feature(YARP_COMPILE_libYARP_companion 0 "Compile YARP_companion library")
 yarp_print_feature(YARP_COMPILE_libYARP_name 0 "Compile YARP_name library")
 yarp_print_feature(YARP_COMPILE_libYARP_serversql 0 "Compile YARP_serversql library${YARP_COMPILE_libYARP_serversql_disable_reason}")
@@ -830,6 +888,8 @@ yarp_print_feature(YARP_COMPILE_libYARP_manager 0 "Compile YARP_manager library$
 yarp_print_feature(YARP_COMPILE_libYARP_profiler 0 "Compile YARP_profiler library${YARP_COMPILE_libYARP_profiler_disable_reason}")
 yarp_print_feature(YARP_COMPILE_libYARP_stats 0 "Compile YARP_stats library${YARP_COMPILE_libYARP_stats_disable_reason}")
 yarp_print_feature(YARP_COMPILE_libYARP_dataplayer 0 "Compile YARP_dataplayer library")
+yarp_print_feature(YARP_COMPILE_libYARP_logger 0 "Compile YARP_logger library")
+yarp_print_feature(YARP_COMPILE_libYARP_robotinterface 0 "Compile YARP_robotinterface library${YARP_COMPILE_libYARP_robotinterface_disable_reason}")
 
 yarp_print_feature(YARP_COMPILE_EXECUTABLES 0 "Compile executables")
 yarp_print_feature(YARP_COMPILE_EXE_yarpidl_thrift 1 "Compile yarpidl_thrift${YARP_COMPILE_EXE_yarpidl_thrift_disable_reason}")
@@ -888,6 +948,6 @@ yarp_print_feature(YARP_VALGRIND_TESTS 1 "Run YARP tests under Valgrind")
 
 check_skip_dependency(SKIP_ACE ACE)
 check_required_dependency(hmac)
-check_required_dependency(SQLite3)
+check_optional_dependency(YARP_COMPILE_libYARP_serversql SQLite3)
 check_optional_dependency(YARP_COMPILE_BINDINGS SWIG)
 check_optional_dependency(YARP_COMPILE_RobotTestingFramework_ADDONS RobotTestingFramework)

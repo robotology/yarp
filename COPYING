@@ -54,8 +54,6 @@ GPL-2.0 or later, GPL-3.0 or later, or Apache-2.0 License:
    requirements.
    + `YARP_robottestingframework` and the Robot Testing Framework plugins use
      [Robot Testing Framework](https://github.com/robotology/robot-testing-framework/blob/master/LICENSE).
-   + The `xmlrpc` carrier uses a custom version of the
-     [xmlrpcpp](https://sourceforge.net/projects/xmlrpcpp/) library.
    + The `bayer` carrier uses alternatively
      [libdc1394](http://damien.douxchamps.net/ieee1394/libdc1394/) or, if the
      library is not available, links statically a few files taken from
