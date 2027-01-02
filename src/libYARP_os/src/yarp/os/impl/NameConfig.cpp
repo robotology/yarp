@@ -83,9 +83,6 @@ bool NameConfig::fromString(const std::string& txt)
         } else {
             mode = "yarp";
         }
-        if (mode == "ros") {
-            address.setCarrier("xmlrpc");
-        }
         return true;
     }
 

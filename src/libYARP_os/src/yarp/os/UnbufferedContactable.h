@@ -69,7 +69,7 @@ public:
     /**
      * Same as reply(), but closes connection after reply.
      *
-     * This is useful for interoperation with XML/RPC clients
+     * This is useful for interoperation with clients
      * that do not expect to reuse a connection.
      *
      * @param writer any object that knows how to write itself to a

@@ -89,10 +89,6 @@ Files: extern/thrift/thrift/build/cmake/FindGLIB.cmake
 Copyright: Copyright (C) 2012 Raphael Kubo da Costa <rakuco@webkit.org>
 License: BSD-2-Clause
 
-Files: extern/xmlrpcpp/xmlrpcpp/*
-Copyright: 2002-2003, Chris Morley
-License: LGPL-2.1-or-later
-
 Files: extern/websocket/WebSocket/*
 Copyright: Copyright (C) 2012-present by Boian Katzarsky
 License: MIT

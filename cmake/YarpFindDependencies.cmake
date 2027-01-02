@@ -342,9 +342,6 @@ set(TinyXML_REQUIRED_VERSION 2.6)
 find_package(TinyXML ${TinyXML_REQUIRED_VERSION} QUIET)
 checkbuildandset_dependency(TinyXML)
 
-set(YARP_CUSTOM_REASON_xmlrpcpp "customized version")
-buildandset_dependency(xmlrpcpp)
-
 set(YARP_CUSTOM_REASON_hmac "not searched")
 buildandset_dependency(hmac)
 
@@ -836,7 +833,6 @@ print_dependency(RobotTestingFramework)
 print_dependency(SQLite3)
 print_dependency(Eigen3)
 print_dependency(TinyXML)
-print_dependency(xmlrpcpp)
 print_dependency(hmac)
 print_dependency(Qt5)
 print_dependency(QCustomPlot)

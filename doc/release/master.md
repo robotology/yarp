@@ -13,6 +13,41 @@ A (partial) list of bug fixed and issues resolved in this release can be found
 Important Changes
 -----------------
 
+### Build system
+
+#### Executables and GUIs options
+
+* The CMake options that enable the single executables were renamed:
+  * `YARP_COMPILE_<name>` -> `YARP_COMPILE_GUI_<name>` for the graphical tools
+    (e.g. `YARP_COMPILE_yarpview` -> `YARP_COMPILE_GUI_yarpview`).
+  * `YARP_COMPILE_<name>` -> `YARP_COMPILE_EXE_<name>` for the command line tools
+    (e.g. `YARP_COMPILE_yarprobotinterface` -> `YARP_COMPILE_EXE_yarprobotinterface`).
+
+  The old names are deprecated, but they are still accepted.
+* Added a `YARP_COMPILE_EXE_<name>` option for the command line tools that did not
+  have one: `yarp`, `yarp-config`, `yarpconnectionsstats`, `yarpdataplayer-console`,
+  `yarpdev`, `yarpDeviceParamParserGenerator`, `yarphear`, `yarpidl_thrift`,
+  `yarplogger-console`, `yarpRerun`, `yarprun`, `yarpserver`.
+* `yarplogger-console` and `yarpdataplayer-console` no longer depend on the option of
+  the corresponding GUI, and are now compiled also when Qt5 is not available.
+
+#### Build profiles and dependencies
+
+* Added the `YARP_PROFILE` option, that selects the default value of the other
+  options. The available profiles are `Standard` (default) and `Embedded`, that
+  builds a minimal runtime for embedded targets. Each component can still be
+  enabled from the command line. See \ref yarp_embedded.
+* Added the `YARP_COMPILE_libYARP_logger` option (default `ON`).
+* SQLite3 is now required, and built, only if `YARP_COMPILE_libYARP_serversql` is
+  enabled.
+* Added the `YARP_COMPILE_libYARP_eigen` option (default `ON`, requires Eigen3).
+  `YARP_COMPILE_libYARP_math` now depends on it.
+* An option that was disabled because of a missing dependency can now be set from
+  the command line together with the dependency, in an existing build directory.
+  Previously the requested value was replaced by the default one.
+* Removed the unused `YARP_USE_xmlrpcpp` option, left over from the `xmlrpc`
+  carrier that was removed in YARP 3.10.
+
 ### Libraries
 
 #### `YARP_gsl`
@@ -28,3 +63,8 @@ Important Changes
 #### `YARP_eigen`
 
 * Added tests
+
+### Devices
+
+* Fixed `audioRecorder_nws_yarp` and `RGBDSensor_nwc_yarp`, that were compiled also
+  when the corresponding `ENABLE_yarpmod_<name>` option was disabled.
